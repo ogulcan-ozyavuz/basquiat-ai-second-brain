@@ -1,0 +1,96 @@
+.notes-meta-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xs);
+  background: var(--color-subtle);
+}
+.notes-filing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+}
+.notes-filing-glow {
+  animation: notes-filed 1.2s ease-out;
+}
+.notes-shimmer {
+  animation: notes-organizing 1.5s ease-in-out infinite;
+}
+@keyframes notes-filed {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-id-violet) 18%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+@keyframes notes-organizing {
+  50% {
+    opacity: 0.55;
+  }
+}
+.notes-row-new {
+  animation: notes-arrive var(--dur-slow) var(--ease-out);
+}
+@keyframes notes-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.notes-select {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  padding: 6px 10px;
+  background: var(--color-surface);
+  color: var(--color-fg-2);
+  font-size: var(--text-small);
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notes-filing-glow,
+  .notes-shimmer,
+  .notes-row-new {
+    animation: none;
+  }
+}
+
+/* Auto-growing title: an invisible copy of the text sizes the grid cell the textarea fills. */
+.notes-title-grow {
+  display: inline-grid;
+  min-width: 0;
+  max-width: 100%;
+}
+.notes-title-grow::after {
+  content: attr(data-value) ' ';
+  visibility: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.notes-title-grow > textarea,
+.notes-title-grow::after {
+  grid-area: 1 / 1;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+}
+.notes-title-grow > textarea {
+  resize: none;
+  overflow: hidden;
+  /* cols={1}: the textarea's own intrinsic width (cols × char) must not widen the box; the hidden copy sizes it. */
+  width: 100%;
+  min-width: 1ch;
+}

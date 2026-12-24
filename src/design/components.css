@@ -1,0 +1,397 @@
+.ds-control {
+  cursor: default;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.ds-control:active:not(:disabled):not([aria-disabled='true']),
+[data-force-state='pressed'] .ds-control:not(:disabled):not([aria-disabled='true']) {
+  background: var(--color-pressed);
+}
+.ds-control[aria-disabled='true'],
+.ds-control:disabled {
+  cursor: not-allowed;
+  color: var(--color-fg-4);
+}
+.ds-control[aria-disabled='true'] > svg {
+  opacity: 0.4;
+}
+.ds-button {
+  position: relative;
+}
+.ds-secondary,
+.ds-outline {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  color: var(--color-fg);
+}
+.ds-secondary:hover:not(:disabled),
+.ds-outline:hover:not([aria-disabled='true']) {
+  background: var(--color-hover);
+  border-color: var(--color-line-strong);
+}
+.ds-subtle {
+  background: var(--color-subtle);
+  color: var(--color-fg);
+}
+.ds-subtle:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--color-hover-on-subtle);
+}
+.ds-ghost {
+  background: transparent;
+  color: var(--color-fg-2);
+}
+.ds-ghost:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
+.ds-danger {
+  background: var(--color-danger);
+  color: var(--color-fg-inverse);
+}
+.ds-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger), var(--color-black) 6%);
+}
+.ds-obsidian {
+  background: var(--obsidian-bg);
+  border: 1px solid var(--color-black);
+  color: var(--color-fg-inverse);
+  box-shadow: var(--shadow-obsidian);
+}
+.ds-obsidian:hover:not(:disabled):not([aria-disabled='true']),
+[data-force-state='hover'] .ds-obsidian:not(:disabled) {
+  background: var(--obsidian-bg-hover);
+}
+.ds-obsidian:active:not(:disabled):not([aria-disabled='true']),
+[data-force-state='pressed'] .ds-obsidian:not(:disabled) {
+  transform: translateY(0.5px);
+  background: var(--obsidian-bg);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-white), transparent 90%),
+    inset 0 1px 0 color-mix(in srgb, var(--color-white), transparent 78%);
+}
+.ds-obsidian:disabled,
+.ds-obsidian[aria-disabled='true'] {
+  background: var(--color-pressed);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--color-fg-4);
+}
+.ds-button:disabled {
+  background: var(--color-pressed);
+  color: var(--color-fg-4);
+  box-shadow: none;
+}
+.ds-button.ds-ghost:disabled {
+  background: transparent;
+}
+.ds-icon > svg {
+  width: 50%;
+  height: 50%;
+  stroke-width: 1.75;
+}
+[data-force-state='hover'] .ds-control:not(.ds-obsidian):not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--color-hover);
+}
+[data-force-state='focus'] .ds-control:not(:disabled),
+[data-force-state='focus'] .ds-input {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.ds-input {
+  transition:
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+.ds-input:hover:not(:disabled) {
+  border-color: var(--color-line-strong);
+}
+.ds-input:focus {
+  border-color: var(--color-ink-700);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ink), transparent 92%);
+}
+.ds-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.ds-input:disabled {
+  background: var(--color-subtle);
+  color: var(--color-fg-4);
+  cursor: not-allowed;
+}
+.ds-avatar {
+  color: var(--color-fg);
+  background: color-mix(in srgb, var(--identity) 20%, var(--color-surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--identity) 60%, transparent);
+}
+.ds-avatar-me {
+  background: var(--color-ink);
+  color: var(--color-fg-inverse);
+  box-shadow: none;
+}
+.ds-chip-selected {
+  background: color-mix(in srgb, var(--identity) 12%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--identity) 40%, transparent);
+}
+.ds-chip-selected:hover {
+  background: color-mix(in srgb, var(--identity) 20%, var(--color-surface));
+}
+.ds-checkbox {
+  position: relative;
+  border-width: 1.5px;
+  cursor: default;
+}
+.ds-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border-right: 1.5px solid var(--color-white);
+  border-bottom: 1.5px solid var(--color-white);
+  transform: rotate(45deg);
+}
+.ds-radio {
+  border-width: 1.5px;
+}
+.ds-radio:checked {
+  background: radial-gradient(circle, var(--color-ink) 0 4px, var(--color-surface) 4px);
+}
+.ds-switch > span {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.ds-checkbox:hover:not(:disabled),
+.ds-radio:hover:not(:disabled) {
+  border-color: var(--color-ink);
+}
+.ds-switch:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px var(--color-hover);
+}
+.ds-tablist {
+  min-height: 44px;
+}
+.ds-tab {
+  height: 36px;
+  border-radius: var(--radius-md);
+}
+.ds-tab[aria-selected='true'] {
+  font-weight: 600;
+}
+.ds-tab:disabled {
+  color: var(--color-fg-4);
+}
+.ds-tab-indicator {
+  border-radius: inherit;
+  background: var(--color-subtle);
+}
+.ds-tab:not([aria-selected='true']):hover {
+  background: var(--color-hover);
+}
+.ds-tabs-tabs > .ds-tabpanel {
+  margin-top: 8px;
+}
+.ds-tabs-folder {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-subtle);
+}
+.ds-tabs-folder > div:first-child {
+  flex-shrink: 0;
+}
+.ds-tabs-folder > div > .ds-tablist {
+  height: 48px;
+}
+.ds-tabs-folder > div > .ds-tablist > .ds-tab {
+  flex: 1;
+  height: 48px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 0 8px;
+  color: var(--color-fg-3);
+}
+.ds-tabs-folder > div > .ds-tablist > .ds-tab[aria-selected='true'] {
+  color: var(--color-fg);
+}
+.ds-tabs-folder > div > .ds-tablist > .ds-tab > .ds-tab-indicator {
+  background: var(--color-surface);
+}
+.ds-tabs-folder > div > .ds-tablist > .ds-tab[aria-selected='true'] > span:last-child::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  left: -4px;
+  right: -4px;
+  bottom: -8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+}
+.ds-tabs-folder > .ds-tabpanel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  padding: 16px;
+}
+.ds-tabs-segmented {
+  display: inline-block;
+}
+.ds-tabs-segmented > div > .ds-tablist {
+  min-height: 32px;
+  padding: 2px;
+  background: var(--color-subtle);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-inset-track);
+}
+.ds-tabs-segmented > div > .ds-tablist > .ds-tab {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+}
+.ds-tabs-segmented > div > .ds-tablist > .ds-tab > .ds-tab-indicator {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-e1);
+}
+/* `ds-tabs-lg`: 36px track for full-view toggles (DESIGN §7.4 full graph). */
+.ds-tabs-segmented.ds-tabs-lg > div > .ds-tablist {
+  min-height: 36px;
+}
+.ds-tabs-segmented.ds-tabs-lg > div > .ds-tablist > .ds-tab {
+  height: 32px;
+}
+.ds-tabs-segmented > .ds-tabpanel:empty {
+  display: none;
+}
+.ds-chevron {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.ds-prose ul {
+  list-style: none;
+}
+.ds-prose li {
+  position: relative;
+  padding-left: 16px;
+  margin-top: 6px;
+}
+.ds-prose li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  background: var(--color-ink);
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+.ds-resize {
+  position: absolute;
+  z-index: 10;
+  width: 8px;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.ds-resize::after {
+  content: '';
+  position: absolute;
+  width: 1px;
+  height: 100%;
+  left: 3px;
+  background: var(--color-line);
+}
+.ds-resize:hover::after,
+.ds-resize:active::after {
+  width: 2px;
+  background: var(--color-line-strong);
+}
+.ds-spinner {
+  animation: ds-spin 700ms linear infinite;
+}
+.ds-shimmer {
+  background: linear-gradient(90deg, var(--color-hover) 0%, var(--color-sunken) 40%, var(--color-hover) 80%);
+  background-size: 200%;
+  animation: ds-shimmer 1.4s linear infinite;
+}
+.ds-shimmer-text {
+  animation: ds-pulse 1.4s linear infinite;
+}
+.ds-overlay {
+  animation: ds-enter var(--dur-base) var(--ease-out);
+}
+.ds-menu-item[data-highlighted] {
+  outline-offset: -2px;
+}
+.ds-activity {
+  mask-image: linear-gradient(to right, transparent, var(--color-ink) 30%, var(--color-ink) 70%, transparent);
+}
+.ds-activity > div {
+  animation: ds-slide 1.6s linear infinite;
+}
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ds-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes ds-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes ds-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ds-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-spinner,
+  .ds-shimmer,
+  .ds-shimmer-text {
+    animation: none !important;
+  }
+  .ds-activity > div {
+    animation: ds-pulse 1.6s linear infinite !important;
+    transform: none;
+  }
+  .ds-overlay {
+    animation: ds-enter var(--dur-fast) var(--ease-out) !important;
+  }
+  .ds-chevron,
+  .ds-switch > span {
+    transition: none !important;
+  }
+  .ds-obsidian:active,
+  [data-force-state='pressed'] .ds-obsidian {
+    transform: none !important;
+  }
+}
+
+/* Sky material (DESIGN §3.1.5): vertical sky gradient plus three soft white clouds. */
+@layer components {
+  .sky-surface {
+    background:
+      radial-gradient(closest-side, rgba(255, 255, 255, 0.85), transparent) 10% 22% / 44% 34% no-repeat,
+      radial-gradient(closest-side, rgba(255, 255, 255, 0.7), transparent) 82% 12% / 38% 26% no-repeat,
+      radial-gradient(closest-side, rgba(255, 255, 255, 0.75), transparent) 56% 48% / 52% 30% no-repeat,
+      var(--sky-bg);
+  }
+}

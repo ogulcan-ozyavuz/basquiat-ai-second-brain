@@ -1,0 +1,306 @@
+.note-editor {
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  max-width: 720px;
+}
+.note-editor .tiptap {
+  outline: none;
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  caret-color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.note-editor .tiptap > :first-child {
+  margin-top: 0;
+}
+.note-editor .tiptap p {
+  margin: 0 0 12px;
+}
+.note-editor .tiptap h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 28px 0 8px;
+}
+.note-editor .tiptap h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 24px 0 6px;
+}
+.note-editor .tiptap h3 {
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 600;
+  margin: 20px 0 4px;
+}
+.note-editor .tiptap ul,
+.note-editor .tiptap ol {
+  padding-left: 26px;
+  margin: 0 0 12px;
+}
+.note-editor .tiptap li {
+  position: relative;
+}
+.note-editor .tiptap li p {
+  margin-bottom: 4px;
+}
+.note-editor .tiptap li > ul,
+.note-editor .tiptap li > ol {
+  margin-bottom: 4px;
+}
+.note-editor .tiptap ul:not([data-type='taskList']) {
+  list-style: none;
+}
+.note-editor .tiptap ul:not([data-type='taskList']) > li::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  background: var(--color-ink);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+.note-editor .tiptap ul ul:not([data-type='taskList']) > li::before {
+  background: transparent;
+  border: 1.5px solid var(--color-ink);
+}
+.note-editor .tiptap ul ul ul:not([data-type='taskList']) > li::before {
+  width: 4px;
+  height: 4px;
+  top: 11px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-fg-3);
+}
+.note-editor .tiptap ol {
+  list-style: decimal;
+}
+.note-editor .tiptap ol > li::marker {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--color-fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.note-editor .tiptap ul[data-type='taskList'] {
+  list-style: none;
+  padding: 0;
+}
+.note-editor .tiptap ul[data-type='taskList'] > li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.note-editor .tiptap ul[data-type='taskList'] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+.note-editor .tiptap ul[data-type='taskList'] label {
+  display: flex;
+  padding-top: 4px;
+}
+.note-editor .tiptap input[type='checkbox'] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+  margin: 0;
+  cursor: pointer;
+}
+.note-editor .tiptap input[type='checkbox']:checked {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.note-editor .tiptap input[type='checkbox']:checked::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 9px;
+  border: solid var(--color-white);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translate(5px, 2px) rotate(45deg);
+}
+.note-editor .tiptap li[data-checked='true'] > div > p {
+  color: var(--color-fg-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-gray-300);
+}
+.note-editor .tiptap blockquote {
+  margin: 0 0 12px;
+  border-left: 3px solid var(--color-gray-200);
+  border-radius: 2px;
+  padding-left: 14px;
+  color: var(--color-fg-2);
+}
+.note-editor .tiptap code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  background: var(--color-subtle);
+  border-radius: var(--radius-xs);
+  padding: 1px 6px;
+}
+.note-editor .tiptap pre {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  background: var(--color-sunken);
+  border: 1px solid var(--color-line-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin: 0 0 12px;
+  overflow-x: auto;
+}
+.note-editor .tiptap pre code {
+  font-size: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.note-editor .tiptap a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 3px;
+}
+.note-editor .tiptap a:hover {
+  text-decoration-color: var(--color-ink);
+}
+.editor-wikilink {
+  font-weight: 500;
+  color: var(--color-fg-3);
+  text-decoration: underline dashed var(--color-gray-300);
+  text-underline-offset: 3px;
+}
+.editor-wikilink[data-resolved='true'] {
+  color: var(--color-fg);
+  text-decoration-style: dotted;
+}
+.editor-wikilink[data-resolved='true']::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-fg-3);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.editor-mention {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 1px 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-subtle);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 500;
+  vertical-align: baseline;
+}
+.editor-mention:hover {
+  background: var(--color-hover-on-subtle);
+}
+.editor-mention-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  background: var(--color-line);
+  color: var(--color-fg);
+}
+.editor-mention-avatar[data-color='violet'] {
+  background: var(--color-id-violet);
+  color: var(--color-white);
+}
+.editor-mention-avatar[data-color='emerald'] {
+  background: var(--color-id-emerald);
+}
+.editor-mention-avatar[data-color='tangerine'] {
+  background: var(--color-id-tangerine);
+}
+.editor-mention-avatar[data-color='fuchsia'] {
+  background: var(--color-id-fuchsia);
+}
+.editor-mention-avatar[data-color='azure'] {
+  background: var(--color-id-azure);
+}
+.editor-mention-avatar[data-color='amber'] {
+  background: var(--color-id-amber);
+}
+.editor-mention-avatar[data-color='rose'] {
+  background: var(--color-id-rose);
+}
+.editor-mention-avatar[data-color='teal'] {
+  background: var(--color-id-teal);
+}
+.editor-hashtag {
+  color: var(--color-fg-2);
+  font-weight: 500;
+}
+.note-editor .tiptap hr {
+  border: 0;
+  border-top: 1px solid var(--color-line-subtle);
+  margin: 24px 0;
+}
+.note-editor .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--color-fg-4);
+  pointer-events: none;
+  height: 0;
+}
+.note-editor--capture .tiptap {
+  font-size: 17px;
+  line-height: 28px;
+  background: transparent;
+  min-height: 84px;
+  max-height: 336px;
+  overflow-y: auto;
+}
+.note-editor--compact .tiptap {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+.editor-find-match {
+  background: color-mix(in srgb, var(--color-id-amber) 24%, transparent);
+  border-radius: 2px;
+}
+.editor-suggestions {
+  max-height: 320px;
+  max-width: min(520px, calc(100vw - 24px));
+  overflow-y: auto;
+  z-index: 50;
+}
+.editor-wikilink[data-color='violet']::before {
+  background: var(--color-id-violet);
+}
+.editor-wikilink[data-color='emerald']::before {
+  background: var(--color-id-emerald);
+}
+.editor-wikilink[data-color='tangerine']::before {
+  background: var(--color-id-tangerine);
+}
+.editor-wikilink[data-color='fuchsia']::before {
+  background: var(--color-id-fuchsia);
+}
+.editor-wikilink[data-color='azure']::before {
+  background: var(--color-id-azure);
+}
+.editor-wikilink[data-color='amber']::before {
+  background: var(--color-id-amber);
+}
+.editor-wikilink[data-color='rose']::before {
+  background: var(--color-id-rose);
+}
+.editor-wikilink[data-color='teal']::before {
+  background: var(--color-id-teal);
+}

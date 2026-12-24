@@ -1,0 +1,32 @@
+[package]
+name = "basquiat"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "basquiat_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api", "tray-icon", "image-png"] }
+rusqlite = { version = "0.38", features = ["bundled"] }
+keyring = { version = "3", features = ["apple-native"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Same major as keyring's apple-native backend (already in the lockfile); used to delete by attributes.
+security-framework = "3"
+
+[dev-dependencies]
+tempfile = "3"

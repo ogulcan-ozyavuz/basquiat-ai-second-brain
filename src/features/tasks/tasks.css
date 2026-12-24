@@ -1,0 +1,30 @@
+@keyframes task-sheet-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+.task-list article {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+.task-list article > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.task-list article > div:nth-child(2) {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  [aria-roledescription='sortable'] {
+    scroll-behavior: auto;
+  }
+}

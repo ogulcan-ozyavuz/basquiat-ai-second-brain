@@ -1,0 +1,6 @@
+{
+  "identifier": "capture",
+  "description": "Quick Capture panel: events and app commands only",
+  "windows": ["capture"],
+  "permissions": ["core:default"]
+}

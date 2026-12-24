@@ -1,0 +1,6 @@
+{
+  "identifier": "main-window",
+  "description": "Allow the main window's custom header and sidebar drag regions",
+  "windows": ["main"],
+  "permissions": ["core:window:allow-start-dragging"]
+}

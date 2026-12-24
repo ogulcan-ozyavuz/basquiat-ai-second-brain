@@ -1,0 +1,198 @@
+/* Design tokens — source of truth: DESIGN.md §3–§4. Do not add tokens without updating DESIGN.md. */
+@import 'tailwindcss';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
+
+@theme {
+  /* Remove Tailwind's default scales so only DESIGN.md tokens exist. */
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+
+  /* Families */
+  --font-sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Neutral base */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-gray-25: #fafafa;
+  --color-gray-50: #f7f7f7;
+  --color-gray-75: #f2f2f2;
+  --color-gray-100: #f3f3f3;
+  --color-gray-150: #eeeeee;
+  --color-gray-200: #e9e9e9;
+  --color-gray-250: #e3e3e6;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #a3a3a8;
+  --color-gray-450: #8e8e93;
+  --color-gray-500: #6c6c6c;
+  --color-gray-600: #565656;
+  --color-gray-700: #3d3f42;
+  --color-ink-700: #373c43;
+  --color-ink-800: #242a30;
+  --color-ink-900: #161d22;
+  --color-black: #0b0f12;
+
+  /* Semantic */
+  --color-shell: var(--color-gray-50);
+  --color-surface: var(--color-white);
+  --color-subtle: var(--color-gray-50);
+  --color-sunken: var(--color-gray-25);
+  --color-hover: var(--color-gray-75);
+  --color-hover-on-subtle: #efefef;
+  --color-pressed: var(--color-gray-200);
+  --color-line: var(--color-gray-200);
+  --color-line-subtle: var(--color-gray-150);
+  --color-line-strong: var(--color-gray-300);
+  --color-fg: var(--color-black);
+  --color-fg-2: var(--color-gray-600);
+  --color-fg-3: var(--color-gray-500);
+  --color-fg-4: var(--color-gray-450);
+  --color-fg-inverse: var(--color-white);
+  --color-ink: var(--color-ink-900);
+
+  /* Identity */
+  --color-id-violet: #5b3bf7;
+  --color-id-emerald: #23bf8e;
+  --color-id-tangerine: #fa9860;
+  --color-id-fuchsia: #f939fb;
+  --color-id-azure: #2f8cf5;
+  --color-id-amber: #f2b33d;
+  --color-id-rose: #f2557a;
+  --color-id-teal: #19b3c4;
+
+  /* Status text-on-tint */
+  --color-status-progress-fg: #1f5fa8;
+  --color-status-blocked-fg: #b4233f;
+  --color-status-done-fg: #127456;
+  --color-warning-fg: #8a5a00;
+  --color-danger: #e5484d;
+  --color-danger-fg: #b42328;
+
+  /* Glass */
+  --color-glass: rgba(232, 232, 239, 0.8);
+  --color-glass-track: rgba(225, 225, 232, 0.9);
+  --color-glass-edge: rgba(255, 255, 255, 0.65);
+  --color-tag-glass: rgba(17, 21, 25, 0.72);
+
+  /* Type scale */
+  --text-display: 2rem;
+  --text-display--line-height: 2.375rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+  --text-title-lg: 1.5rem;
+  --text-title-lg--line-height: 2rem;
+  --text-title-lg--letter-spacing: -0.015em;
+  --text-title-lg--font-weight: 600;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.625rem;
+  --text-title--letter-spacing: -0.01em;
+  --text-title--font-weight: 600;
+  --text-heading: 0.9375rem;
+  --text-heading--line-height: 1.375rem;
+  --text-heading--letter-spacing: -0.005em;
+  --text-heading--font-weight: 600;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 500;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.005em;
+  --text-caption--font-weight: 500;
+  --text-mono-label: 0.75rem;
+  --text-mono-label--line-height: 1rem;
+  --text-mono-label--letter-spacing: 0.02em;
+  --text-mono-num: 0.8125rem;
+  --text-mono-num--line-height: 1.125rem;
+  --text-mono-num--font-weight: 500;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-e1: 0 1px 2px rgba(16, 24, 32, 0.04);
+  --shadow-e2: 0 2px 6px rgba(16, 24, 32, 0.06), 0 10px 24px -6px rgba(16, 24, 32, 0.12);
+  --shadow-e3:
+    0 8px 20px -8px rgba(16, 24, 32, 0.14), 0 28px 64px -16px rgba(16, 24, 32, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-inset-track: inset 0 1px 1px rgba(16, 24, 32, 0.03);
+  --shadow-obsidian:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(11, 15, 18, 0.24),
+    0 6px 14px -6px rgba(11, 15, 18, 0.45);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root {
+  --dur-instant: 80ms;
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 240ms;
+  --dur-enter: 280ms;
+  --obsidian-bg: radial-gradient(120% 140% at 50% -10%, #5a6068 0%, #2a3036 45%, #161b20 100%);
+  --obsidian-bg-hover: radial-gradient(120% 140% at 50% -10%, #6a7078 0%, #323840 45%, #1b2026 100%);
+  --sky-bg: linear-gradient(180deg, #c7e0fc 0%, #dfebf9 55%, #f7f7f7 100%);
+  --sidebar-w: 264px;
+  --rail-w: 72px;
+  --header-h: 64px;
+  color-scheme: light;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--color-fg);
+  background: var(--color-shell);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html.capture-window,
+html.capture-window body {
+  background: transparent;
+}
+::selection {
+  background: rgba(91, 59, 247, 0.16);
+}
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+/* §3.2: mono-label / mono-num are DM Mono. @theme text tokens can't set a family, so the utilities add it. */
+@layer utilities {
+  .text-mono-label,
+  .text-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

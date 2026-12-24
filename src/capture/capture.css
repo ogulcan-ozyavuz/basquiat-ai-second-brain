@@ -1,0 +1,98 @@
+.capture-stage {
+  padding: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+.capture-stage-embedded {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  padding-top: 22vh;
+}
+.capture-panel {
+  position: relative;
+  width: 640px;
+  max-width: 100%;
+  min-height: 200px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-2xl);
+  background: var(--color-glass);
+  box-shadow: var(--shadow-e3);
+  backdrop-filter: blur(24px);
+  animation: capture-enter var(--dur-enter) var(--ease-out) both;
+}
+.capture-panel.capture-exit {
+  animation: capture-exit 160ms var(--ease-in) both;
+}
+.capture-content {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.capture-content-saved {
+  opacity: 0;
+  pointer-events: none;
+}
+.capture-saved {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: capture-feedback var(--dur-fast) var(--ease-out) both;
+}
+.capture-panel .note-editor--capture {
+  margin: 16px 0;
+}
+@keyframes capture-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes capture-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes capture-feedback {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.capture-task-highlight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.capture-task-input {
+  position: relative;
+  color: transparent;
+  caret-color: var(--color-fg);
+}
+.capture-token-assignee {
+  background: var(--color-glass-track);
+  border-radius: var(--radius-xs);
+}
+.capture-token-due,
+.capture-token-priority {
+  text-decoration: underline dotted var(--color-fg-3);
+  text-underline-offset: 4px;
+}
+/* The caret is the focus cue: the panel always opens focused on this field (DESIGN §7.3.3 has no underline). */
+.capture-task-input:focus-visible {
+  outline: none;
+}
