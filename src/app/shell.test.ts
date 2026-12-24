@@ -3,7 +3,6 @@ import { makeRepos } from '../data/repos/testkit';
 import { createQueryClient } from '../data/query';
 import { initializeShell, applyStartupPreferences } from './bootstrap';
 import { loadLayout, saveLayout } from './useLayoutState';
-import { shortcutAction } from './shortcuts';
 import { paletteCommands } from '../features/palette/commands';
 import type { Platform } from '../platform/types';
 
@@ -108,38 +107,6 @@ describe('shell contracts', () => {
       sections: { Projects: false },
     });
     fixture.close();
-  });
-  it('keyboard_map', () => {
-    for (const [key, action] of Object.entries({
-      '1': '/notes',
-      '2': '/tasks',
-      '3': '/team',
-      '4': '/graph',
-      '\\': 'sidebar',
-      '.': 'panel',
-      k: 'palette',
-      n: 'new-note',
-      '[': 'back',
-      ']': 'forward',
-      ',': 'settings',
-    })) {
-      expect(shortcutAction({ key, metaKey: true, ctrlKey: false, altKey: false, shiftKey: false }, false, true)).toBe(
-        action,
-      );
-    }
-    expect(shortcutAction({ key: '/', metaKey: false }, false, true)).toBe('palette');
-    expect(shortcutAction({ key: '/', metaKey: false }, true, true)).toBe(null);
-  });
-  it('mac_ignores_ctrl_so_text_editing_keys_work', () => {
-    expect(shortcutAction({ key: 'n', ctrlKey: true }, true, true)).toBe(null);
-    expect(shortcutAction({ key: 'k', ctrlKey: true }, false, true)).toBe(null);
-    expect(shortcutAction({ key: 'n', ctrlKey: true }, false, false)).toBe('new-note');
-  });
-  it('turkish_q_layout_falls_back_to_physical_keys', () => {
-    // ⌘⌥ on Turkish-Q produces other characters for these keys; the physical key code still matches.
-    expect(shortcutAction({ key: '«', code: 'Backslash', metaKey: true, altKey: true }, false, true)).toBe('sidebar');
-    expect(shortcutAction({ key: '“', code: 'BracketLeft', metaKey: true, altKey: true }, false, true)).toBe('back');
-    expect(shortcutAction({ key: '\\', code: 'Minus', metaKey: true, altKey: true }, false, true)).toBe('sidebar');
   });
   it('palette_groups_and_commands', () => {
     expect(paletteCommands('').map((c) => c.label)).toContain('Toggle right panel');

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { Search, SquarePen, X } from 'lucide-react';
 import { emitUiEvent, onUiEvent } from '../../app/uiEvents';
+import { shortcutLabel } from '../../app/keymap';
+import { useKeymap } from '../../app/useKeymap';
 import { useRepoQuery, useRepos } from '../../data/query';
 import type { NoteDetail, PaletteKey } from '../../data/types';
 import { Button, IconButton } from '../../design';
@@ -62,6 +64,7 @@ function OpenNote({
   const editor = useRef<NoteEditorHandle>(null);
   const save = useNoteAutosave(note, repos);
   const [tab, setTab] = useState('note');
+  const keymap = useKeymap();
   const [finding, setFinding] = useState(false);
   const [query, setQuery] = useState('');
   const [matches, setMatches] = useState(0);
@@ -98,14 +101,12 @@ function OpenNote({
     if (params.get('focus') === 'title') document.querySelector<HTMLInputElement>('[aria-label="Note title"]')?.focus();
   }, [params]);
   useEffect(() => {
-    const key = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === 'f') {
-        event.preventDefault();
-        setTab('note');
-        setFinding(true);
-      }
-    };
-    const unsubscribe = onUiEvent('basquiat:insert-link', (detail) => {
+    // "Find in note" shortcut (rebindable in Settings › Shortcuts) arrives from the shell as a UI event.
+    const stopFind = onUiEvent('basquiat:find', () => {
+      setTab('note');
+      setFinding(true);
+    });
+    const stopInsert = onUiEvent('basquiat:insert-link', (detail) => {
       if (detail.noteId !== note.id || !detail.title) return;
       setTab('note');
       requestAnimationFrame(() => {
@@ -113,10 +114,9 @@ function OpenNote({
         editor.current?.focus();
       });
     });
-    window.addEventListener('keydown', key);
     return () => {
-      window.removeEventListener('keydown', key);
-      unsubscribe();
+      stopFind();
+      stopInsert();
     };
   }, [note.id]);
   useEffect(() => {
@@ -155,7 +155,7 @@ function OpenNote({
             <div className="flex items-center">
               <IconButton
                 label="Find in note"
-                shortcut="⌘F"
+                shortcut={shortcutLabel(keymap.find)}
                 variant="ghost"
                 size={32}
                 onClick={() => {

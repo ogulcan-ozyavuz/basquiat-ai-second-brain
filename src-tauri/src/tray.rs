@@ -1,5 +1,18 @@
 use crate::windows::{self, CaptureMode};
-use tauri::{menu::{Menu, MenuItem, PredefinedMenuItem}, tray::TrayIconBuilder};
+use tauri::{menu::{Menu, MenuItem, PredefinedMenuItem}, tray::TrayIconBuilder, Manager};
+
+/// The capture items, kept so their shortcut hints can follow the user's global shortcuts.
+pub struct CaptureItems { note: MenuItem<tauri::Wry>, task: MenuItem<tauri::Wry> }
+
+/// Shows the registered capture shortcuts in the menu bar menu (DESIGN §8.8). Hints only: the global
+/// shortcut plugin does the actual work.
+pub fn show_shortcuts(app: &tauri::AppHandle, quick_note: &str, quick_task: &str) {
+    if let Some(items) = app.try_state::<CaptureItems>() {
+        for (item, accelerator) in [(&items.note, quick_note), (&items.task, quick_task)] {
+            if let Err(error) = item.set_accelerator(Some(accelerator)) { eprintln!("Tray shortcut hint failed: {error}"); }
+        }
+    }
+}
 
 pub fn create(app: &tauri::AppHandle) -> tauri::Result<()> {
     let note = MenuItem::with_id(app, "new-note", "New note", true, Some("Control+Alt+N"))?;
@@ -9,6 +22,7 @@ pub fn create(app: &tauri::AppHandle) -> tauri::Result<()> {
     let settings = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Basquiat", true, Some("Command+Q"))?;
     let menu = Menu::with_items(app, &[&note, &task, &open, &separator, &settings, &quit])?;
+    app.manage(CaptureItems { note: note.clone(), task: task.clone() });
     TrayIconBuilder::with_id("basquiat")
         .icon_templated(tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?)
         .tooltip("Basquiat").menu(&menu)

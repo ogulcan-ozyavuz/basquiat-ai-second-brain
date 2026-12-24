@@ -3,7 +3,10 @@ import { ArrowUp, FileText, Languages, Link2, Sparkles, Square, SquareCheckBig, 
 import type { AiAction, Id } from '../../data/types';
 import { useRepoQuery } from '../../data/query';
 import { runNoteActions } from '../../ai/actions/run';
-import { ActivityBar, Button, Kbd } from '../../design';
+import { ActivityBar, Button } from '../../design';
+import { onUiEvent } from '../../app/uiEvents';
+import { useKeymap } from '../../app/useKeymap';
+import { ShortcutKeys } from '../../app/ShortcutKeys';
 import { useAiRuntime } from './AiRuntimeContext';
 import { useAiAvailability } from './useAiAvailability';
 import { AIResponseCard } from './AIResponseCard';
@@ -55,19 +58,17 @@ function CommandBar({ noteId, flush }: { noteId: Id; flush?: () => Promise<void>
       controller.current?.abort();
     };
   }, []);
+  const keymap = useKeymap();
+  useEffect(() => onUiEvent('basquiat:focus-command', () => input.current?.focus()), []);
   useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      if (event.metaKey && !event.ctrlKey && event.key.toLowerCase() === 'j' && !event.shiftKey) {
-        event.preventDefault();
-        input.current?.focus();
-      }
+    const stop = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && controller.current) {
         event.preventDefault();
         controller.current.abort();
       }
     };
-    document.addEventListener('keydown', shortcut);
-    return () => document.removeEventListener('keydown', shortcut);
+    document.addEventListener('keydown', stop);
+    return () => document.removeEventListener('keydown', stop);
   }, []);
   useEffect(() => {
     if (note?.aiExcluded || note?.deletedAt) controller.current?.abort();
@@ -197,7 +198,7 @@ function CommandBar({ noteId, flush }: { noteId: Id; flush?: () => Promise<void>
           }}
           className="max-h-[120px] min-w-0 flex-1 resize-none bg-transparent py-2 text-body-lg outline-none placeholder:text-fg-3 disabled:cursor-not-allowed"
         />
-        {!prompt && <Kbd>⌘J</Kbd>}
+        {!prompt && <ShortcutKeys value={keymap['ai-command']} />}
         <button
           type="button"
           aria-label={running ? 'Stop AI' : 'Send AI command'}

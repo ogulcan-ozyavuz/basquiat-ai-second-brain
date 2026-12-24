@@ -7,11 +7,12 @@ import type { Platform } from '../platform/types';
 import type { Repos } from '../data/repos/types';
 import { toast } from '../design';
 import { installQuitHandler } from './beforeQuit';
+import { DEFAULT_GLOBAL } from './keymap';
 
 export async function applyStartupPreferences(platform: Platform, repos: Repos, route: string) {
   const [quickNote, quickTask, visible, defaultView] = await Promise.all([
-    repos.settings.get('shortcuts.quickNote', 'Control+Alt+N'),
-    repos.settings.get('shortcuts.quickTask', 'Control+Alt+T'),
+    repos.settings.get('shortcuts.quickNote', DEFAULT_GLOBAL.quickNote),
+    repos.settings.get('shortcuts.quickTask', DEFAULT_GLOBAL.quickTask),
     repos.settings.get('ui.showInMenuBar', true),
     repos.settings.get('ui.defaultView', '/notes'),
   ]);

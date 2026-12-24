@@ -14,6 +14,7 @@ import { useAiAvailability } from './useAiAvailability';
 import { AvailabilityNotice } from './AvailabilityNotice';
 import { ScopePicker, scopeKey } from './ScopePicker';
 import { ChatMessageView } from './ChatMessageView';
+import { onUiEvent } from '../../app/uiEvents';
 import './ai.css';
 
 export function AskAIPanel({ context }: { context: PanelContext }) {
@@ -76,24 +77,17 @@ function AskPanel({ context, initial }: { context: PanelContext; initial: ChatSc
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'nearest' });
   }, [stream, messages.data?.length]);
+  // The "Ask your notes" shortcut is handled by the shell, which opens this panel and sends focus-ask.
+  useEffect(() => onUiEvent('basquiat:focus-ask', () => input.current?.focus()), []);
   useEffect(() => {
-    const focus = () => input.current?.focus();
-    const key = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'j') {
-        event.preventDefault();
-        focus();
-      }
+    const stop = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && controller.current) {
         event.preventDefault();
         controller.current.abort();
       }
     };
-    document.addEventListener('keydown', key);
-    window.addEventListener('basquiat:focus-ask', focus);
-    return () => {
-      document.removeEventListener('keydown', key);
-      window.removeEventListener('basquiat:focus-ask', focus);
-    };
+    document.addEventListener('keydown', stop);
+    return () => document.removeEventListener('keydown', stop);
   }, []);
   async function send() {
     const deps = runtime.deps(),

@@ -54,6 +54,7 @@ pub fn update_shortcuts(app: tauri::AppHandle, quick_note: String, quick_task: S
         restore(&app, &current)?;
         return Ok(conflict("quickTask"));
     }
+    crate::tray::show_shortcuts(&app, &quick_note, &quick_task);
     *current = Some(Pair { note: quick_note, task: quick_task });
     Ok(ShortcutResult::Success { ok: true })
 }

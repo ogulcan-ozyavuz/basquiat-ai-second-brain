@@ -1,30 +1,39 @@
 import { useState, type KeyboardEvent } from 'react';
-import { Kbd } from '../../design';
-export function ShortcutKeys({ value, large = false }: { value: string; large?: boolean }) {
-  const symbols: Record<string, string> = { Control: '⌃', Alt: '⌥', Super: '⌘', Meta: '⌘', Shift: '⇧' };
-  return (
-    <span className="inline-flex gap-1">
-      {value.split('+').map((key, index) => (
-        <Kbd key={index} className={large ? 'h-8 min-w-8 text-body' : ''}>
-          {symbols[key] ?? key}
-        </Kbd>
-      ))}
-    </span>
-  );
-}
+import { RotateCcw } from 'lucide-react';
+import { IconButton } from '../../design';
+import { normalizeKey } from '../../app/keymap';
+import { ShortcutKeys } from '../../app/ShortcutKeys';
+import { errorText } from './controls';
+
+/**
+ * Click → "Press keys…" → the next key combination is checked by `validate`, then saved by `onRecord`.
+ * Problems show inline under the row (DESIGN §8.7). Esc cancels; Tab leaves without recording.
+ */
 export function ShortcutRecorder({
   label,
   value,
   onRecord,
+  validate,
+  onReset,
   disabled,
 }: {
   label: string;
   value: string;
   onRecord(value: string): Promise<void>;
+  validate?(value: string): string | null;
+  /** Shown only when the shortcut differs from its default. */
+  onReset?(): Promise<void>;
   disabled?: boolean;
 }) {
   const [recording, setRecording] = useState(false);
   const [error, setError] = useState('');
+  async function save(action: () => Promise<void>) {
+    try {
+      await action();
+    } catch (cause) {
+      setError(errorText(cause));
+    }
+  }
   async function record(event: KeyboardEvent<HTMLButtonElement>) {
     if (!recording) return;
     if (event.key === 'Tab') {
@@ -43,13 +52,10 @@ export function ShortcutRecorder({
       setError('Use Control, Option, or Command with a key.');
       return;
     }
+    // Letters and digits by physical key, so ⌥ (which types other characters) doesn't change the shortcut.
     const key = /^(Key[A-Z]|Digit[0-9])$/.test(event.code)
       ? event.code.replace(/^(Key|Digit)/, '')
-      : event.key === ' '
-        ? 'Space'
-        : event.key.length === 1
-          ? event.key.toUpperCase()
-          : event.key;
+      : normalizeKey(event.key);
     const accelerator = [
       ...(event.ctrlKey ? ['Control'] : []),
       ...(event.altKey ? ['Alt'] : []),
@@ -57,28 +63,49 @@ export function ShortcutRecorder({
       ...(event.shiftKey ? ['Shift'] : []),
       key,
     ].join('+');
-    setError('');
     setRecording(false);
-    await onRecord(accelerator);
+    const problem = validate?.(accelerator);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setError('');
+    await save(() => onRecord(accelerator));
   }
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-4">
+    <div className="space-y-1.5">
+      <div className="flex min-h-9 items-center justify-between gap-4">
         <span className="text-label">{label}</span>
-        <button
-          type="button"
-          disabled={disabled}
-          aria-label={`Record ${label} shortcut`}
-          onClick={() => {
-            setRecording(true);
-            setError('');
-          }}
-          onBlur={() => setRecording(false)}
-          onKeyDown={record}
-          className="ds-control min-h-9 rounded-pill border border-line px-3 py-1.5"
-        >
-          {recording ? <span className="text-small text-fg-3">Press keys…</span> : <ShortcutKeys value={value} />}
-        </button>
+        <div className="flex items-center gap-1">
+          {onReset && (
+            <IconButton
+              label={`Reset ${label} shortcut`}
+              variant="ghost"
+              size={28}
+              disabled={disabled}
+              onClick={() => {
+                setError('');
+                void save(onReset);
+              }}
+            >
+              <RotateCcw size={14} strokeWidth={1.75} />
+            </IconButton>
+          )}
+          <button
+            type="button"
+            disabled={disabled}
+            aria-label={`Record ${label} shortcut`}
+            onClick={() => {
+              setRecording(true);
+              setError('');
+            }}
+            onBlur={() => setRecording(false)}
+            onKeyDown={record}
+            className={`ds-control min-h-9 min-w-24 rounded-pill border px-3 py-1.5 ${recording ? 'border-ink-700 bg-surface' : 'border-line hover:bg-hover'}`}
+          >
+            {recording ? <span className="text-small text-fg-3">Press keys…</span> : <ShortcutKeys value={value} />}
+          </button>
+        </div>
       </div>
       {error && (
         <p role="alert" className="text-small text-danger-fg">

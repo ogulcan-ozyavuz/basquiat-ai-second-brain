@@ -1,14 +1,15 @@
 import { normalizeForSearch } from '../../lib/normalize';
+// Shortcut hints come from the user's keymap (app/keymap.ts) for ids it defines.
 const commands = [
-  { id: 'new-note', label: 'New note', shortcut: '⌘N' },
+  { id: 'new-note', label: 'New note' },
   { id: 'new-task', label: 'New task' },
-  { id: '/notes', label: 'Go to All notes', shortcut: '⌘1' },
-  { id: '/tasks', label: 'Go to My tasks', shortcut: '⌘2' },
-  { id: '/team', label: 'Go to Team', shortcut: '⌘3' },
-  { id: '/graph', label: 'Go to Graph', shortcut: '⌘4' },
-  { id: 'sidebar', label: 'Toggle sidebar', shortcut: '⌘\\' },
-  { id: 'panel', label: 'Toggle right panel', shortcut: '⌘.' },
-  { id: 'settings', label: 'Settings', shortcut: '⌘,' },
+  { id: '/notes', label: 'Go to All notes' },
+  { id: '/tasks', label: 'Go to My tasks' },
+  { id: '/team', label: 'Go to Team' },
+  { id: '/graph', label: 'Go to Graph' },
+  { id: 'sidebar', label: 'Toggle sidebar' },
+  { id: 'panel', label: 'Toggle right panel' },
+  { id: 'settings', label: 'Settings' },
   { id: 'reorganize', label: 'Re-organize this note' },
   { id: 'export', label: 'Export note' },
 ];

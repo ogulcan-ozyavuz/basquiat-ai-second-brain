@@ -14,11 +14,15 @@ import {
 } from 'lucide-react';
 import { useLocation } from 'react-router';
 import { useRepoQuery } from '../data/query';
-import { IconButton, ObsidianButton, Kbd } from '../design';
+import { IconButton, ObsidianButton } from '../design';
 import { HeaderBar, Breadcrumb } from './layout';
 import { SaveStatus } from './SaveStatus';
+import { ShortcutKeys } from './ShortcutKeys';
+import { shortcutLabel } from './keymap';
+import { useKeymap } from './useKeymap';
 export function HeaderContainer({ onNew, onPanel, onExport }: { onNew(): void; onPanel(): void; onExport(): void }) {
   const { pathname } = useLocation();
+  const keymap = useKeymap();
   const [, kind, id] = pathname.split('/');
   const detail = useRepoQuery(
     ['shell', 'breadcrumb', kind, id],
@@ -85,13 +89,13 @@ export function HeaderContainer({ onNew, onPanel, onExport }: { onNew(): void; o
             </IconButton>
           )}
           {kind !== 'graph' && kind !== 'trash' && (
-            <IconButton label="Toggle right panel" onClick={onPanel}>
+            <IconButton label="Toggle right panel" shortcut={shortcutLabel(keymap.panel)} onClick={onPanel}>
               <PanelRight size={18} strokeWidth={1.75} />
             </IconButton>
           )}
           <ObsidianButton size="lg" onClick={onNew} icon={<Plus size={16} strokeWidth={1.75} />}>
             {task ? 'New task' : 'New note'}
-            {!task && <Kbd inverse>⌘N</Kbd>}
+            {!task && <ShortcutKeys inverse value={keymap['new-note']} />}
           </ObsidianButton>
         </>
       }

@@ -686,7 +686,8 @@ A removable chip shows a 14px `X` on hover only.
   1.5px dashed `ink` outline, radius pill.
 - `UserCard`: 56 tall, radius pill, `surface`, 1px `line`, padding 8 8 8 8; 40px avatar, name `heading`,
   email `small` `fg-3` truncated; trailing 36px `subtle` IconButton `Ellipsis` vertical (opens menu:
-  Settings ⌘, · Keyboard shortcuts · Quit ⌘Q).
+  Settings ⌘, · Keyboard shortcuts (opens Settings › Shortcuts) · Quit ⌘Q). Shortcut hints everywhere
+  show the user's current keys.
 - **Rail mode (72px):** logo mark only; SearchField becomes a 40px `subtle` IconButton; NavItems become
   44px circles centered (active = ink circle 40px with white icon); section labels become 1px
   `line-subtle` dividers of 32px; category/project rows show only dots in 32px circles; people rows
@@ -1179,7 +1180,8 @@ Sections in the SettingsSheet left list:
 
 | Section | Content |
 |---|---|
-| General | Shortcuts (recorder fields: click → "Press keys…" pill → shows Kbds; conflict error inline), Launch at login (Switch), Show in menu bar (Switch), Default view on open |
+| General | Launch at login (Switch), Show in menu bar (Switch), Default view on open |
+| Shortcuts | "Anywhere on your Mac" (Quick note, Quick task) then In Basquiat · Navigate · Note groups of recorder rows: label left, recorder pill right (click → "Press keys…" → Kbds; error inline under the row naming the conflict), ghost 28 `RotateCcw` reset beside a customized row. "Built in" list of fixed keys. Ghost sm "Reset all shortcuts" at the bottom when anything is customized |
 | AI | API key (masked field, Test button with status chip), Fast model and Smart model selects, Auto-organize new notes (Switch), Usage this month (DM Mono numbers: tokens in/out, estimated cost) |
 | Categories | Reorderable list (drag handle `GripVertical`), each row: color dot (opens palette picker of 8 swatches, 24px circles, selected = ink ring), name, description input ("Tell the AI what belongs here"), notes count, archive button |
 | Team | People list with avatar, name, handle, role, team member switch, color; "Add person" |
@@ -1187,8 +1189,9 @@ Sections in the SettingsSheet left list:
 
 ### 8.8 Menu bar
 
-- Template tray icon (monochrome, 18pt) shaped like the logo mark. Menu: New note ⌃⌥N · New task ⌃⌥T ·
-  Open Basquiat · separator · Settings… · Quit Basquiat ⌘Q. Native menu; no custom styling.
+- Template tray icon (monochrome, 18pt) shaped like the logo mark. Menu: New note ⌃⌥N · New task ⌃⌥T
+  (showing the user's current global shortcuts) · Open Basquiat · separator · Settings… · Quit Basquiat
+  ⌘Q. Native menu; no custom styling.
 
 ### 8.9 Logo and app icon
 

@@ -9,8 +9,12 @@ export interface UiEvents {
   'basquiat:save-status': { noteId: Id; status: 'saving' | 'saved' | 'idle' };
   /** Header "New task" on board routes → the board's To do column opens its QuickAddTask (DESIGN §6.2). */
   'basquiat:quick-add-task': Record<string, never>;
-  /** ⌘⇧J → the Ask AI panel focuses its composer (DESIGN §8.6). */
+  /** "Ask your notes" shortcut → the Ask AI panel focuses its composer (DESIGN §8.6). */
   'basquiat:focus-ask': Record<string, never>;
+  /** "AI command bar" shortcut → the open note focuses its AI command bar (DESIGN §6.7). */
+  'basquiat:focus-command': Record<string, never>;
+  /** "Find in note" shortcut → the open note shows its find bar. */
+  'basquiat:find': Record<string, never>;
 }
 
 export function emitUiEvent<K extends keyof UiEvents>(name: K, detail: UiEvents[K]): void {

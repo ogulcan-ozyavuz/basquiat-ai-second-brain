@@ -3,15 +3,16 @@ import { Check, Circle } from 'lucide-react';
 import { getPlatform } from '../../../platform';
 import { useRepoQuery } from '../../../data/query';
 import { Banner } from '../../../design';
-import { ShortcutKeys } from '../../settings/ShortcutRecorder';
+import { ShortcutKeys } from '../../../app/ShortcutKeys';
 import { errorText } from '../../settings/controls';
+import { DEFAULT_GLOBAL } from '../../../app/keymap';
 export function ShortcutsStep() {
   const platform = getPlatform();
   const [tried, setTried] = useState({ note: false, task: false });
   const [error, setError] = useState('');
   const query = useRepoQuery(['onboarding', 'shortcuts'], ['settings'], async (r) => ({
-    note: await r.settings.get('shortcuts.quickNote', 'Control+Alt+N'),
-    task: await r.settings.get('shortcuts.quickTask', 'Control+Alt+T'),
+    note: await r.settings.get('shortcuts.quickNote', DEFAULT_GLOBAL.quickNote),
+    task: await r.settings.get('shortcuts.quickTask', DEFAULT_GLOBAL.quickTask),
   }));
   useEffect(() => {
     let active = true;
@@ -50,10 +51,13 @@ export function ShortcutsStep() {
             )}
             {mode === 'note' ? 'Quick note' : 'Quick task'}
           </span>
-          <ShortcutKeys large value={query.data?.[mode] ?? (mode === 'note' ? 'Control+Alt+N' : 'Control+Alt+T')} />
+          <ShortcutKeys
+            large
+            value={query.data?.[mode] ?? DEFAULT_GLOBAL[mode === 'note' ? 'quickNote' : 'quickTask']}
+          />
         </div>
       ))}
-      <p className="text-small text-fg-3">You can change these shortcuts in Settings.</p>
+      <p className="text-small text-fg-3">You can change these and every other shortcut in Settings › Shortcuts.</p>
     </div>
   );
 }

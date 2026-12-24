@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient, ReposProvider } from '../../data/query';
 import { makeRepos, type RepoFixture } from '../../data/repos/testkit';
@@ -8,6 +8,7 @@ import { AiRuntimeProvider } from '../ask/AiRuntimeContext';
 import { SettingsDialog } from './SettingsDialog';
 import { Onboarding } from '../onboarding/Onboarding';
 import type { SettingsSection } from '../../app/context';
+import { TooltipProvider } from '../../design';
 const stopListening = vi.hoisted(() => vi.fn());
 const native = vi.hoisted(() => ({
   keychain: {
@@ -48,22 +49,24 @@ function mount(section: SettingsSection | 'onboarding') {
   return render(
     <QueryClientProvider client={createQueryClient()}>
       <ReposProvider repos={fixture.repos}>
-        <AiRuntimeProvider
-          runtime={{ reload, availability: () => 'no_key', subscribe: () => () => {}, deps: () => null, stop() {} }}
-        >
-          {section === 'onboarding' ? (
-            <Onboarding onDone={done} />
-          ) : (
-            <SettingsDialog section={section} onSectionChange={() => {}} onClose={() => {}} />
-          )}
-        </AiRuntimeProvider>
+        <TooltipProvider>
+          <AiRuntimeProvider
+            runtime={{ reload, availability: () => 'no_key', subscribe: () => () => {}, deps: () => null, stop() {} }}
+          >
+            {section === 'onboarding' ? (
+              <Onboarding onDone={done} />
+            ) : (
+              <SettingsDialog section={section} onSectionChange={() => {}} onClose={() => {}} />
+            )}
+          </AiRuntimeProvider>
+        </TooltipProvider>
       </ReposProvider>
     </QueryClientProvider>,
   );
 }
 const done = vi.fn();
 it('shortcut_recorder_requires_modifier_and_shows_conflict', async () => {
-  mount('general');
+  mount('shortcuts');
   const recorder = await screen.findByRole('button', { name: 'Record Quick note shortcut' });
   fireEvent.click(recorder);
   fireEvent.keyDown(recorder, { key: 'n', code: 'KeyN' });
@@ -71,6 +74,23 @@ it('shortcut_recorder_requires_modifier_and_shows_conflict', async () => {
   fireEvent.keyDown(recorder, { key: 'n', code: 'KeyN', ctrlKey: true, altKey: true });
   expect(await screen.findByText('This shortcut is used by another app')).toBeTruthy();
   expect(await fixture.repos.settings.get('shortcuts.quickNote', null)).toBeNull();
+});
+it('in_app_shortcut_is_explained_saved_and_reset', async () => {
+  mount('shortcuts');
+  const recorder = await screen.findByRole('button', { name: 'Record New note shortcut' });
+  fireEvent.click(recorder);
+  fireEvent.keyDown(recorder, { key: 'k', code: 'KeyK', metaKey: true });
+  expect(await screen.findByText('⌘K is already used for Search and commands.')).toBeTruthy();
+  fireEvent.click(recorder);
+  fireEvent.keyDown(recorder, { key: 'e', code: 'KeyE', metaKey: true });
+  await waitFor(async () =>
+    expect(await fixture.repos.settings.get('shortcuts.app', {})).toEqual({ 'new-note': 'Super+E' }),
+  );
+  expect(await within(recorder).findByText('E')).toBeTruthy();
+  fireEvent.click(await screen.findByRole('button', { name: 'Reset New note shortcut' }));
+  await waitFor(async () => expect(await fixture.repos.settings.get('shortcuts.app', null)).toEqual({}));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Reset New note shortcut' })).toBeNull());
+  expect(within(recorder).getByText('N')).toBeTruthy();
 });
 it('api_key_test_shows_status', async () => {
   mount('ai');

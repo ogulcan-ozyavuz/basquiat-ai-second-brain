@@ -19,6 +19,9 @@ import { useLocation, useNavigate } from 'react-router';
 import { useRepoQuery } from '../../data/query';
 import { Avatar, identityVar, Kbd } from '../../design';
 import { useCommand } from '../../app/CommandContext';
+import { DEFAULT_KEYMAP, type AppActionId } from '../../app/keymap';
+import { useKeymap } from '../../app/useKeymap';
+import { ShortcutKeys } from '../../app/ShortcutKeys';
 import { paletteCommands } from './commands';
 
 const COMMAND_ICONS: Record<string, LucideIcon> = {
@@ -57,6 +60,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const navigate = useNavigate();
   const command = useCommand();
   const location = useLocation();
+  const keymap = useKeymap();
   useEffect(() => {
     if (open) {
       setQuery('');
@@ -71,7 +75,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   );
   const groups: Array<{
     title: string;
-    rows: Array<{ id: string; label: string; secondary: ReactNode; shortcut: string; lead: ReactNode }>;
+    rows: Array<{ id: string; label: string; secondary: ReactNode; shortcut: ReactNode; lead: ReactNode }>;
   }> = [
     {
       title: 'Notes',
@@ -121,7 +125,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           return {
             ...c,
             secondary: '',
-            shortcut: c.shortcut ?? '',
+            shortcut: Object.hasOwn(DEFAULT_KEYMAP, c.id) ? <ShortcutKeys value={keymap[c.id as AppActionId]} /> : null,
             lead: <Icon size={16} strokeWidth={1.75} className="text-fg-3" />,
           };
         }),
@@ -205,7 +209,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                         {row.label}
                         {row.secondary && <span className="ml-2 text-small text-fg-3">{row.secondary}</span>}
                       </span>
-                      {row.shortcut && <Kbd>{row.shortcut}</Kbd>}
+                      {row.shortcut}
                     </button>
                   ))}
                 </div>

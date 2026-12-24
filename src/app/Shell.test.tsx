@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { makeRepos, type RepoFixture } from '../data/repos/testkit';
@@ -68,6 +68,18 @@ describe('shell integration', () => {
     expect(screen.getByRole('dialog', { name: 'Settings team' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close settings' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  it('a shortcut changed in settings takes over from the default', async () => {
+    await fixture.repos.settings.set('shortcuts.app', { 'new-note': 'Super+E' });
+    await mount();
+    // The header hint shows the saved keys once the keymap has loaded.
+    const newNote = screen.getByRole('button', { name: /New note/ });
+    await waitFor(() => expect(within(newNote).getByText('E')).toBeTruthy());
+    fireEvent.keyDown(window, { key: 'n', code: 'KeyN', metaKey: true });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await fixture.repos.notes.count({})).toBe(0);
+    fireEvent.keyDown(window, { key: 'e', code: 'KeyE', metaKey: true });
+    await waitFor(async () => expect(await fixture.repos.notes.count({})).toBe(1));
   });
   it('dropping a note onto a category sets user-locked filing', async () => {
     const category = await fixture.repos.categories.create({ name: 'Work', createdBy: 'user' });

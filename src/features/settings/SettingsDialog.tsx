@@ -1,14 +1,16 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Settings2, Sparkles, Tags, Users, Database, X } from 'lucide-react';
+import { Settings2, Keyboard, Sparkles, Tags, Users, Database, X } from 'lucide-react';
 import type { SettingsSection } from '../../app/context';
 import { GeneralSection } from './GeneralSection';
 import { AiSection } from './AiSection';
 import { CategoriesSection } from './CategoriesSection';
 import { TeamSection } from './TeamSection';
 import { DataSection } from './DataSection';
+import { ShortcutsSection } from './ShortcutsSection';
 
 const sections = [
   { id: 'general', label: 'General', icon: Settings2, component: GeneralSection },
+  { id: 'shortcuts', label: 'Shortcuts', icon: Keyboard, component: ShortcutsSection },
   { id: 'ai', label: 'AI', icon: Sparkles, component: AiSection },
   { id: 'categories', label: 'Categories', icon: Tags, component: CategoriesSection },
   { id: 'team', label: 'Team', icon: Users, component: TeamSection },

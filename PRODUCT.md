@@ -545,9 +545,13 @@ saving and shows "Add a task title".
 
 Per `DESIGN.md` §8.7.
 
-- **General:** shortcut recorders for Quick note and Quick task (validate: needs at least one of ⌃ ⌥ ⌘
-  plus a key; on registration failure show "This shortcut is used by another app"), launch at login
-  (autostart plugin), show in menu bar, default view.
+- **General:** launch at login (autostart plugin), show in menu bar, default view.
+- **Shortcuts:** recorders for Quick note and Quick task (validate: needs at least one of ⌃ ⌥ ⌘ plus a
+  key; on registration failure show "This shortcut is used by another app") and for every in-app ⌘
+  shortcut in §13 (validate: needs ⌘; not a reserved system/editor key; not used by another action or a
+  global shortcut; the error names the conflict). Per-row reset, "Reset all shortcuts", and a read-only
+  list of the built-in keys. In-app overrides are stored in `settings.shortcuts.app`; the menu bar menu
+  shows the current global shortcuts.
 - **AI:** API key (Keychain), Test (calls `GET /v1/models`; shows OK or the error), fast and smart model
   selects (from `/v1/models`), auto-organize switch, usage this month (tokens in/out by feature, from
   `ai_usage`), filing accuracy (KR2).
@@ -1289,7 +1293,8 @@ basquiat/
 | Capture | Tab · ⌘↵ (note) / ↵ (task) · ⌘⇧L · Esc | Switch mode · save · toggle Private (note mode) · dismiss (keeps draft) |
 | Toast | ⌘Z | Undo the last toast action when the toast is visible |
 
-Global shortcuts are configurable (F14); in-app shortcuts are fixed in v1.
+Every ⌘ shortcut above, and both global shortcuts, can be changed in Settings › Shortcuts (F14); the
+table lists the defaults. Lists, boards, Capture, Toast and `/` keys are fixed.
 
 ## 14. Non-functional requirements
 

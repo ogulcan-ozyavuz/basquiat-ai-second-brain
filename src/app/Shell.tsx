@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { AppFrame, RightPanelFrame } from './layout';
 import { AppRoutes } from './routes';
@@ -7,7 +7,8 @@ import { HeaderContainer } from './HeaderContainer';
 import { RightPanel } from './RightPanel';
 import { RegionBoundary } from './RegionBoundary';
 import { useLayoutState } from './useLayoutState';
-import { shortcutAction, isTyping, isModalOpen } from './shortcuts';
+import { actionFor, isTyping, isModalOpen } from './keymap';
+import { useKeymap } from './useKeymap';
 import { emitUiEvent } from './uiEvents';
 import { CommandContext } from './CommandContext';
 import { CommandPalette } from '../features/palette/CommandPalette';
@@ -89,8 +90,14 @@ export function Shell({ services }: { services: ShellServices }) {
             if (['/tasks', '/team'].includes(location.pathname)) emitUiEvent('basquiat:quick-add-task', {});
             else await platform.capture.show('task');
             break;
+          case 'ai-command':
+            emitUiEvent('basquiat:focus-command', {});
+            break;
+          case 'find':
+            emitUiEvent('basquiat:find', {});
+            break;
           case 'ask': {
-            // ⌘⇧J: open the right panel on Ask AI and focus its composer (DESIGN §8.6).
+            // Open the right panel on Ask AI and focus its composer (DESIGN §8.6).
             const next = new URLSearchParams(location.search);
             next.set('panel', 'ask');
             setParams(next, { replace: true });
@@ -126,10 +133,14 @@ export function Shell({ services }: { services: ShellServices }) {
     },
     [location.pathname, navigate, platform, repos, settings, state.sidebar, togglePanel, update],
   );
+  const keymap = useKeymap();
+  const keymapRef = useRef(keymap);
+  keymapRef.current = keymap;
   useEffect(() => {
+    // The one in-app shortcut listener (PRODUCT §13); note-scoped actions reach the note view as UI events.
     const listener = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || isModalOpen()) return;
-      const action = shortcutAction(event, isTyping(event.target));
+      const action = actionFor(event, keymapRef.current, isTyping(event.target));
       if (action) {
         event.preventDefault();
         command(action);
@@ -139,7 +150,7 @@ export function Shell({ services }: { services: ShellServices }) {
     return () => window.removeEventListener('keydown', listener);
   }, [command]);
   const section = params.get('settings');
-  const validSection = ['general', 'ai', 'categories', 'team', 'data'].includes(section ?? '')
+  const validSection = ['general', 'shortcuts', 'ai', 'categories', 'team', 'data'].includes(section ?? '')
     ? (section as SettingsSection)
     : 'general';
   if (!ready) return <div className="p-8 text-body text-fg-3">Opening workspace…</div>;

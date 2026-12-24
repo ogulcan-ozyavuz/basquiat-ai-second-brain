@@ -173,6 +173,10 @@ pnpm typecheck
 | <kbd>⌘\\</kbd> / <kbd>⌘.</kbd> | Toggle sidebar / right panel |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>↵</kbd> <kbd>⌫</kbd> | Move, open and trash in lists |
 
+These are the defaults. Every <kbd>⌘</kbd> shortcut and both capture shortcuts can be changed in
+**Settings → Shortcuts**: click one, press the new keys. Basquiat tells you if the keys are reserved by macOS
+or already taken, and the menu bar menu always shows your current capture shortcuts.
+
 ## Roadmap
 
 Ideas, not promises: import from Wispr Flow history, meeting notes from your calendar, a weekly review

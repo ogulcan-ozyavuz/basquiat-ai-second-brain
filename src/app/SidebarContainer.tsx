@@ -2,9 +2,11 @@ import { useState, type DragEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { FileText, SquareCheck, Users, Network, Settings2, Keyboard, Trash2, Power } from 'lucide-react';
 import { useRepoQuery, useRepos } from '../data/query';
-import { Avatar, Dialog, Kbd, MenuItem, MenuSeparator, toast } from '../design';
+import { Avatar, Kbd, MenuItem, MenuSeparator, toast } from '../design';
 import { getPlatform } from '../platform';
 import { Sidebar, NavItem, NavSection, UserCard } from './layout';
+import { ShortcutKeys } from './ShortcutKeys';
+import { useKeymap } from './useKeymap';
 import type { LayoutState } from './useLayoutState';
 export function SidebarContainer({
   state,
@@ -20,7 +22,7 @@ export function SidebarContainer({
   const repos = useRepos();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const keymap = useKeymap();
   const [archived, setArchived] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const data = useRepoQuery(
@@ -106,10 +108,9 @@ export function SidebarContainer({
                 <MenuItem onSelect={() => onSettings()}>
                   <Settings2 size={16} strokeWidth={1.75} className="text-fg-2" />
                   <span className="flex-1">Settings</span>
-                  <Kbd>⌘</Kbd>
-                  <Kbd>,</Kbd>
+                  <ShortcutKeys value={keymap.settings} />
                 </MenuItem>
-                <MenuItem onSelect={() => setShortcutsOpen(true)}>
+                <MenuItem onSelect={() => onSettings('shortcuts')}>
                   <Keyboard size={16} strokeWidth={1.75} className="text-fg-2" />
                   Keyboard shortcuts
                 </MenuItem>
@@ -179,34 +180,6 @@ export function SidebarContainer({
           () => onSettings('team'),
         )}
       </Sidebar>
-      <Dialog title="Keyboard shortcuts" open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
-        <dl className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2.5 text-body">
-          {SHORTCUTS.map(([label, keys]) => (
-            <div key={label} className="contents">
-              <dt className="text-fg-2">{label}</dt>
-              <dd className="flex justify-end gap-1">
-                {keys.map((key) => (
-                  <Kbd key={key}>{key}</Kbd>
-                ))}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Dialog>
     </>
   );
 }
-
-const SHORTCUTS: Array<[string, string[]]> = [
-  ['Quick note (anywhere)', ['⌃', '⌥', 'N']],
-  ['Quick task (anywhere)', ['⌃', '⌥', 'T']],
-  ['New note', ['⌘', 'N']],
-  ['Search', ['⌘', 'K']],
-  ['All notes · My tasks · Team · Graph', ['⌘', '1–4']],
-  ['Toggle sidebar', ['⌘', '\\']],
-  ['Toggle right panel', ['⌘', '.']],
-  ['Ask AI about this note', ['⌘', 'J']],
-  ['Open Ask AI', ['⌘', '⇧', 'J']],
-  ['Back · Forward', ['⌘', '[', ']']],
-  ['Settings', ['⌘', ',']],
-];
