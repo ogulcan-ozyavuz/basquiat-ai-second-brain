@@ -165,7 +165,7 @@ All "text on tint" values reach ≥ 4.5:1 on their tint.
 | Material | Recipe | Where |
 |---|---|---|
 | **Obsidian** (primary action) | background `radial-gradient(120% 140% at 50% -10%, #5A6068 0%, #2A3036 45%, #161B20 100%)`; border `1px solid #0B0F12`; shadow `inset 0 0 0 1px rgba(255,255,255,0.10), inset 0 1px 0 rgba(255,255,255,0.22), 0 1px 2px rgba(11,15,18,0.24), 0 6px 14px -6px rgba(11,15,18,0.45)` | Primary buttons, send button, ink icon buttons. Matches ref "Save Changes": glossy center highlight, dark rim, thin inner light ring |
-| **Cool glass** (capture panel) | background `rgba(232,232,239,0.80)` over macOS `hudWindow` vibrancy; border `1px solid rgba(255,255,255,0.65)`; inner track `rgba(225,225,232,0.90)`; panel shadow `--shadow-e3` | Quick Capture panel only. Matches ref #3 (`#E8E8EF` (M), track `#E1E1E8` (M)) |
+| **Cool glass** (capture panel) | In the capture window: solid `#E8E8EF` (`--color-glass-solid`); in the in-app web overlay: `rgba(232,232,239,0.80)` + 24px backdrop blur. Border `1px solid rgba(255,255,255,0.65)`; inner track `rgba(225,225,232,0.90)`; panel shadow `--shadow-e3` | Quick Capture panel only. Matches ref #3 (`#E8E8EF` (M), track `#E1E1E8` (M)) |
 | **Dark glass tag** | background `rgba(17,21,25,0.72)`, `backdrop-filter: blur(8px)`; text white 12/16 500; leading 8px identity dot with 1.5px white ring | Graph hub labels, hover labels on canvas, the "Saved" confirmation in Quick Capture |
 | **Sky** | linear-gradient(180deg, `#C7E0FC` (M) 0%, `#DFEBF9` (M) 55%, `#F7F7F7` 100%) plus 3 soft white radial "clouds" (`radial-gradient(closest-side, rgba(255,255,255,0.85), transparent)`) | Empty states, onboarding, Settings header art, app icon |
 
@@ -1040,9 +1040,11 @@ Navigating from a list to a note pushes history; ⌘[ / ⌘] and the mouse back 
 
 #### 7.3.1 Window
 
-- Separate borderless Tauri window: `transparent: true`, `decorations: false`, `alwaysOnTop: true`,
-  `skipTaskbar: true`, `visibleOnAllWorkspaces: true`, `resizable: false`, `shadow: false` (we draw our
-  own), window effect `hudWindow` with radius 24 (requires `macOSPrivateApi: true`).
+- Separate borderless Tauri window: `transparent: true` (requires `macOSPrivateApi: true`), `decorations:
+  false`, `alwaysOnTop: true`, `skipTaskbar: true`, `visibleOnAllWorkspaces: true`, `resizable: false`,
+  `shadow: false` (we draw our own). **No window effect**: macOS vibrancy fills the whole window, so with the
+  shadow margin it showed as a gray box around the card. Everything outside the card is fully transparent
+  and a click there dismisses the panel.
 - Position: horizontally centered on the screen that holds the mouse cursor, top edge at 22% of that
   screen's height. Width 640 + 48px transparent margin on all sides for the shadow.
 - Created hidden at app launch; shortcuts show it. Hidden on Esc, on save, and on blur.

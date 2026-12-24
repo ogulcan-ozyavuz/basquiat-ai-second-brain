@@ -15,6 +15,8 @@ pub fn capture_origin(monitor: (f64, f64, f64, f64), panel: (f64, f64)) -> (f64,
 fn monitor_lookup_point(cursor: (f64, f64), primary_scale: f64) -> (f64, f64) {
     (cursor.0 / primary_scale, cursor.1 / primary_scale)
 }
+/// Transparent, borderless and larger than the card (shadow margin, room to grow). No window effect: a
+/// vibrancy layer always covers the whole window, which showed as a gray box around the card.
 pub fn create_capture(app: &tauri::AppHandle) -> Result<(), String> {
     if app.get_webview_window("capture").is_some() { return Ok(()); }
     WebviewWindowBuilder::new(app, "capture", WebviewUrl::App("capture.html".into()))
@@ -22,7 +24,6 @@ pub fn create_capture(app: &tauri::AppHandle) -> Result<(), String> {
         .decorations(false).always_on_top(true).skip_taskbar(true)
         .visible_on_all_workspaces(true).resizable(false).shadow(false)
         .visible(false).focused(false)
-        .effects(tauri::window::EffectsBuilder::new().effect(tauri::utils::WindowEffect::HudWindow).radius(24.0).build())
         .build().map_err(|e| e.to_string())?;
     Ok(())
 }

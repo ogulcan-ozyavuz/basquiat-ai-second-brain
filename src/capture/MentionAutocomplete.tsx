@@ -23,7 +23,7 @@ export function MentionAutocomplete({
       id={id}
       role="listbox"
       aria-label="Team members"
-      className="absolute left-7 top-full z-20 mt-2 min-w-64 rounded-lg border border-glass-edge bg-glass p-1 shadow-e2 backdrop-blur-xl"
+      className="absolute left-7 top-full z-20 mt-2 min-w-64 rounded-lg border border-glass-edge bg-glass-solid p-1 shadow-e2"
     >
       {people.map((person, index) => (
         <button

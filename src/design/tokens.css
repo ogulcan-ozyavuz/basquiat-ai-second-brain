@@ -77,6 +77,8 @@
 
   /* Glass */
   --color-glass: rgba(232, 232, 239, 0.8);
+  /* Cool glass as measured in ref #3; used where nothing behind can be blurred (the capture window). */
+  --color-glass-solid: #e8e8ef;
   --color-glass-track: rgba(225, 225, 232, 0.9);
   --color-glass-edge: rgba(255, 255, 255, 0.65);
   --color-tag-glass: rgba(17, 21, 25, 0.72);

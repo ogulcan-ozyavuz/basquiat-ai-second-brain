@@ -24,6 +24,13 @@
   backdrop-filter: blur(24px);
   animation: capture-enter var(--dur-enter) var(--ease-out) both;
 }
+/* In the real capture window the page is transparent over other apps, and CSS can't blur them. A native
+   vibrancy layer can't be limited to the card (it filled the whole window, shadow margin included, as a
+   gray box), so the card is the solid glass color (DESIGN §7.3.1). The web overlay keeps the blur. */
+html.capture-window .capture-panel {
+  background: var(--color-glass-solid);
+  backdrop-filter: none;
+}
 .capture-panel.capture-exit {
   animation: capture-exit 160ms var(--ease-in) both;
 }
