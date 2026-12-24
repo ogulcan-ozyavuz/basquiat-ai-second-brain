@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Sparkles } from 'lucide-react';
 import type { Category, NoteListItem, Project } from '../../data/types';
 import { Avatar, Chip, identityVar, toast } from '../../design';
@@ -18,6 +18,7 @@ export function NoteRow({
   onSelect?: () => void;
 }) {
   const repos = useRepos();
+  const navigate = useNavigate();
   return (
     <article
       data-testid="note-row"
@@ -27,9 +28,10 @@ export function NoteRow({
         event.dataTransfer.setData('application/x-basquiat-note', note.id);
         event.dataTransfer.effectAllowed = 'move';
       }}
-      // A click selects the row (DESIGN §6.12) so ↵ opens and ⌫ trashes it; the article itself isn't
-      // focusable, so focus alone never selected it and ⌫ did nothing.
-      onClick={onSelect}
+      // The whole row opens the note (DESIGN §6.12); the title link and Retry chip handle their own clicks.
+      onClick={(event) => {
+        if (!(event.target as Element).closest('a,button')) navigate(`/note/${note.id}`);
+      }}
       onFocus={onSelect}
     >
       <div className="flex items-center gap-2">

@@ -877,6 +877,7 @@ Scope: (● This note ▾)                         [New chat]
 - Line 2: snippet `body` `fg-2`, 2 lines max, AvatarStack (20px) right.
 - Line 3: small chips (24 tall variant): category, project, `ai` state chip while pending: "Organizing…"
   with shimmer text; failed: `status` blocked colors "AI failed · Retry".
+- Mouse: a click anywhere on the row opens the note, except on "AI failed · Retry".
 - Keyboard: ↑/↓ moves selection, Enter opens, ⌫ moves to trash (with Undo toast).
 
 ### 6.13 `DayGroupHeader`

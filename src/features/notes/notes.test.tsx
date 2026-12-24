@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { createQueryClient, ReposProvider } from '../../data/query';
@@ -183,7 +183,7 @@ describe('timeline', () => {
     expect(screen.getAllByTestId('note-row').length).toBeGreaterThan(0);
     expect(screen.getAllByTestId('note-row').length).toBeLessThan(50);
   });
-  it('clicking a row then pressing ⌫ moves that note to the trash', async () => {
+  it('clicking anywhere on a row opens the note; arrow keys + ⌫ move it to the trash', async () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
@@ -191,10 +191,19 @@ describe('timeline', () => {
     });
     const n = await note();
     const rows = await fixture.repos.notes.list({}, { limit: 10, offset: 0 });
-    render(<Timeline notes={rows} categories={[]} projects={[]} />, { wrapper });
-    const row = screen.getAllByTestId('note-row')[0]!;
-    fireEvent.click(row);
-    fireEvent.keyDown(row, { key: 'Backspace' });
+    const Path = () => <output>{useLocation().pathname}</output>;
+    render(
+      <>
+        <Timeline notes={rows} categories={[]} projects={[]} />
+        <Path />
+      </>,
+      { wrapper },
+    );
+    fireEvent.click(screen.getByText('Original body'));
+    expect(screen.getByRole('status').textContent).toBe(`/note/${n.id}`);
+    const timeline = screen.getByRole('region', { name: 'Notes timeline' });
+    fireEvent.keyDown(timeline, { key: 'ArrowDown' });
+    fireEvent.keyDown(timeline, { key: 'Backspace' });
     await waitFor(async () => expect((await fixture.repos.notes.get(n.id))?.deletedAt).not.toBeNull());
   });
   it('filters_combine_and_persist_across_navigation', async () => {
