@@ -7,6 +7,8 @@ mod shortcuts;
 mod tray;
 mod lifecycle;
 mod legacy;
+mod wispr;
+mod attachments;
 
 const DB_FILE: &str = "basquiat.db";
 
@@ -38,6 +40,7 @@ pub fn run() {
         .manage(windows::WindowState::default())
         .manage(shortcuts::Shortcuts::default())
         .manage(lifecycle::QuitState::default())
+        .manage(wispr::AppNames::default())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             // Pre-release installs lived under the old name; move them before the database is opened.
@@ -60,7 +63,10 @@ pub fn run() {
             keychain::get_api_key, keychain::set_api_key, keychain::delete_api_key,
             shortcuts::update_shortcuts, windows::show_capture, windows::hide_capture,
             windows::show_main, backup::backup_now, backup::backup_last,
-            files::write_files, tray::set_tray_visible, app_ready, lifecycle::quit_app, lifecycle::quit_ready
+            files::write_files, tray::set_tray_visible, app_ready, lifecycle::quit_app, lifecycle::quit_ready,
+            wispr::wispr_status, wispr::wispr_read,
+            attachments::attachments_dir, attachments::attachment_write, attachments::attachment_import,
+            attachments::attachments_list, attachments::attachments_remove, attachments::attachments_copy
         ])
         .build(tauri::generate_context!()).expect("Failed to initialize Basquiat");
     app.run(|app, event| {

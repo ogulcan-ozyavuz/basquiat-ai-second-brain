@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
+import { MIGRATIONS } from '../migrate';
 import { createWebDb } from './web';
 test('web_driver_migrates_scripts_binds_values_and_rolls_back', async () => {
   const db = await createWebDb({ seed: false });
-  expect(await db.select('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
+  expect(await db.select('PRAGMA user_version')).toEqual([{ user_version: MIGRATIONS.at(-1)!.version }]);
   await db.execute("CREATE TABLE example (id INTEGER PRIMARY KEY, value TEXT); INSERT INTO example VALUES (1,'one');");
   await db.execute('INSERT INTO example VALUES (?,?)', [2, 'two']);
   expect(await db.select('UPDATE example SET value=? WHERE id=? RETURNING value', ['changed', 2])).toEqual([

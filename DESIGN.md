@@ -227,6 +227,7 @@ Rules:
 | Wikilink `[[Note]]` | `fg` 500 with a 6px dot in the target note's category color before the text, dotted underline `gray-300`; missing target shows `fg-3` with a dashed underline |
 | Mention `@Name` | Inline pill: `subtle` bg, radius 999, padding 1px 8px 1px 2px, 16px avatar, `label` text; hover `hover-on-subtle` |
 | HR | 1px `line-subtle`, 24px vertical margin |
+| Image `![alt](attachments/…)` | Block on its own line, natural size up to the 720px measure and 560px tall, 1px `line-subtle` border, radius 12 (`--radius-md`), margin 4 / 12; draggable to move. Selected = 2px `ink` outline, 2px offset. Missing file = 240×96 placeholder, 1px dashed `line-strong`, `subtle` bg, `small` `fg-3` "Image not found" |
 | Selection | `selection` token; caret color `ink` |
 
 ### 3.3 Spacing and layout grid
@@ -650,6 +651,7 @@ A removable chip shows a 14px `X` on hover only.
 │ └──────────────────────────┘ │
 │ (⌄) Library                  │ ← NavSection: 20px outline chevron circle + mono-label
 │  ⬤ All notes           128   │ ← active NavItem (ink chip + pressed pill)
+│  🎙 Dictations           24   │ ← `Mic`; only while Wispr Flow is on or dictation notes exist
 │  ☑ My tasks             12   │
 │  👥 Team                  9   │
 │  ⟡ Graph                     │
@@ -706,7 +708,8 @@ A removable chip shows a 14px `X` on hover only.
   segment is `heading` 600 at 16px `fg` (ref "My Project / **Nuvio App Project**"). Each earlier segment
   is a link (hover `fg`). Max 3 segments; middle segments truncate first.
   - Note: `Work / Nuvio` (category / project); without project: `Work / Untitled note title`.
-  - Views: `Library / All notes`, `Tasks / My tasks`, `Tasks / Team`, `Projects / Nuvio`.
+  - Views: `Library / All notes`, `Library / Dictations` (view icon `Mic`), `Tasks / My tasks`, `Tasks / Team`,
+    `Projects / Nuvio`.
 
 ### 6.3 `NoteHeader` (top of the center column)
 
@@ -722,8 +725,8 @@ Filed    (● Work ▾) (● Nuvio ▾) (✦ AI)                 ← category ch
   until the user edits it. Editing a title is inline (contenteditable single-line, Enter commits and
   moves focus to the body).
 - Meta row gap: 0 with vertical dividers. Items: created date, time, source (`Zap` capture · `Mic`
-  dictation · `SquarePen` editor · `Sparkles` AI · `Download` import), and `ShieldOff` "Private" when
-  AI-excluded.
+  "Dictation · {app}" for Wispr Flow notes, e.g. "Dictation · WhatsApp" · `SquarePen` editor · `Sparkles` AI ·
+  `Download` import), and `ShieldOff` "Private" when AI-excluded.
 - People row only renders if the note has mentions or AI-detected people.
 - Filed row: category chip and project chip are interactive (Menu with search, existing values with
   dots, "New category…"). If the value came from AI and was never confirmed, append an `ai` chip
@@ -1188,6 +1191,7 @@ Sections in the SettingsSheet left list:
 | AI | API key (masked field, Test button with status chip), Fast model and Smart model selects, Auto-organize new notes (Switch), Usage this month (DM Mono numbers: tokens in/out, estimated cost) |
 | Categories | Reorderable list (drag handle `GripVertical`), each row: color dot (opens palette picker of 8 swatches, 24px circles, selected = ink ring), name, description input ("Tell the AI what belongs here"), notes count, archive button |
 | Team | People list with avatar, name, handle, role, team member switch, color; "Add person" |
+| Wispr Flow (`Mic`) | Connection: status line `body` `fg-2` ("Connected · last dictation 3 min ago" / "Wispr Flow not found…"; unreadable history = danger Banner with the error in DM Mono), Switch "Save every dictation as a note". Apps (shown once history is read): Checkbox per app (name) with its dictation count right-aligned in DM Mono `fg-3`, sorted by count; help text on privacy. Earlier dictations (while on and any exist): count line + secondary Button "Import N earlier dictations" → Dialog with Cancel / ObsidianButton "Import"; progress "Importing 12 of 40…" in the count line |
 | Data | Database location (path in DM Mono + "Reveal in Finder"), Backups (last backup time, "Back up now"), Export all as Markdown |
 
 ### 8.8 Menu bar
@@ -1209,6 +1213,7 @@ Sections in the SettingsSheet left list:
 | Where | State |
 |---|---|
 | All notes, no notes | EmptyState with ⌃⌥N Kbd hint and "New note" button |
+| Dictations, none | EmptyState "No dictations yet" + secondary "Wispr Flow settings" |
 | Filter with no results | Compact (no art): "Nothing matches these filters" + "Clear filters" |
 | Note, AI disabled or no key | Summary tab: Banner (warning tint) "Add an Anthropic API key to get summaries" + "Open settings" |
 | Graph, < 3 nodes | Centered `small` `fg-3` text over the dot grid: "Your graph grows as you write. Notes about the same project or person connect automatically." |

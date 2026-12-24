@@ -7,6 +7,7 @@ import { PersonMention } from './extensions/mention';
 import { Wikilink } from './extensions/wikilink';
 import { Hashtag } from './extensions/hashtag';
 import { EscapedLiteral } from './extensions/escapedLiteral';
+import { NoteImage } from './extensions/image';
 import type { NoteEditorProps, WikilinkTarget } from './types';
 
 // This key intentionally folds case only: accents are meaningful in literal note titles.
@@ -94,13 +95,30 @@ export function editorExtensions() {
     Wikilink,
     Hashtag,
     EscapedLiteral,
+    NoteImage,
     InlineSyntax,
     Markdown,
   ];
 }
 const markdown = new MarkdownManager({ extensions: editorExtensions() });
+/** Nodes whose children are inline; an image anywhere else must sit in a paragraph. */
+const INLINE_PARENTS = new Set(['paragraph', 'heading']);
+/**
+ * Tiptap's paragraph parser lifts a lone `![…](…)` out of its paragraph (it assumes block images); our image node
+ * is inline, so put it back. The paragraph serializes to the same single line, keeping the round trip exact.
+ */
+function wrapImages(node: JSONContent): JSONContent {
+  if (!node.content) return node;
+  const inline = INLINE_PARENTS.has(node.type ?? '');
+  return {
+    ...node,
+    content: node.content.map((child) =>
+      child.type === 'image' && !inline ? { type: 'paragraph', content: [child] } : wrapImages(child),
+    ),
+  };
+}
 export function markdownToEditorJson(md: string): JSONContent {
-  const json = markdown.parse(md);
+  const json = wrapImages(markdown.parse(md));
   // MarkdownManager returns an empty content array for an empty document; ProseMirror needs a textblock.
   return json.content?.length ? json : { type: 'doc', content: [{ type: 'paragraph' }] };
 }

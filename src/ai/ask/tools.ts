@@ -1,4 +1,5 @@
 import { normalizeForSearch } from '../../lib/normalize';
+import { stripImageSyntax } from '../../data/extract';
 import { z } from 'zod';
 import type { ChatScope, Citation, NoteDetail, SearchFilter } from '../../data/types';
 import { visible, truncate, type AiDeps } from '../deps';
@@ -136,7 +137,7 @@ export async function createReadTools(
           .slice(0, v.limit ?? 20)
           .map((n) => {
             remember('note', n.id);
-            return { ...fields(n), snippet: truncate(n.bodyMd, 160), summary: n.aiSummary };
+            return { ...fields(n), snippet: truncate(stripImageSyntax(n.bodyMd), 160), summary: n.aiSummary };
           });
       },
     },
@@ -147,7 +148,7 @@ export async function createReadTools(
         const v = askSchemas.get_notes.parse(input);
         return (await load(v.ids)).map((n) => {
           remember('note', n.id);
-          return { ...fields(n), body: truncate(n.bodyMd, 6000) };
+          return { ...fields(n), body: truncate(stripImageSyntax(n.bodyMd), 6000) };
         });
       },
     },

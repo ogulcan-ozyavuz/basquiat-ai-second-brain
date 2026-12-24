@@ -16,7 +16,8 @@ import { SettingsDialog } from '../features/settings/SettingsDialog';
 import { DevToolbar } from './DevToolbar';
 import { toast } from '../design';
 import type { ShellServices } from './bootstrap';
-import type { SettingsSection } from './context';
+import { SETTINGS_SECTIONS } from './context';
+import { exportNoteMarkdown } from '../features/notes/exportNote';
 import './shell.css';
 export function Shell({ services }: { services: ShellServices }) {
   const { platform, repos } = services;
@@ -111,10 +112,7 @@ export function Shell({ services }: { services: ShellServices }) {
             break;
           }
           case 'export':
-            if (noteId) {
-              const file = await repos.exporter.noteMarkdown(noteId);
-              await platform.files.saveText({ defaultName: file.fileName, content: file.content });
-            }
+            if (noteId) await exportNoteMarkdown(platform, repos, noteId);
             break;
           case 'reorganize':
             if (noteId) {
@@ -150,9 +148,7 @@ export function Shell({ services }: { services: ShellServices }) {
     return () => window.removeEventListener('keydown', listener);
   }, [command]);
   const section = params.get('settings');
-  const validSection = ['general', 'shortcuts', 'ai', 'categories', 'team', 'data'].includes(section ?? '')
-    ? (section as SettingsSection)
-    : 'general';
+  const validSection = SETTINGS_SECTIONS.find((id) => id === section) ?? 'general';
   if (!ready) return <div className="p-8 text-body text-fg-3">Opening workspace…</div>;
   return (
     <CommandContext.Provider value={command}>

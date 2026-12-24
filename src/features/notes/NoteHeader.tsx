@@ -36,6 +36,10 @@ export function NoteHeader({
   const projects = useRepoQuery(['projects'], ['projects', 'notes'], (r) => r.projects.list());
   const category = categories.data?.find((c) => c.id === note.categoryId);
   const project = projects.data?.find((p) => p.id === note.projectId);
+  const wispr = note.sourceDetail === 'wispr';
+  const dictation = useRepoQuery(['dictation-source', note.id], ['wispr_imports'], (r) =>
+    wispr ? r.dictations.sourceFor(note.id) : Promise.resolve(null),
+  );
   const previous = useRef(note.aiStatus);
   const [glow, setGlow] = useState(false);
   useEffect(() => {
@@ -50,10 +54,7 @@ export function NoteHeader({
   const mutate = (operation: Promise<unknown>) => {
     void operation.catch((error) => toast({ message: String(error), tone: 'warning' }));
   };
-  const Icon =
-    note.sourceDetail === 'dictation'
-      ? Mic
-      : { capture: Zap, editor: SquarePen, ai: Sparkles, import: Download }[note.source];
+  const Icon = wispr ? Mic : { capture: Zap, editor: SquarePen, ai: Sparkles, import: Download }[note.source];
   return (
     <header className="mb-6 border-b border-line-subtle pb-5">
       {/* §6.3: the title box hugs its text (wrapping when long) so the AI ✦ sits right after the title. */}
@@ -98,13 +99,15 @@ export function NoteHeader({
           <span className="notes-meta-tile">
             <Icon size={14} strokeWidth={1.75} />
           </span>
-          {note.source === 'capture'
-            ? 'Quick capture'
-            : note.source === 'ai'
-              ? 'AI'
-              : note.source === 'import'
-                ? 'Import'
-                : 'Editor'}
+          {wispr
+            ? ['Dictation', dictation.data?.appName].filter(Boolean).join(' · ')
+            : note.source === 'capture'
+              ? 'Quick capture'
+              : note.source === 'ai'
+                ? 'AI'
+                : note.source === 'import'
+                  ? 'Import'
+                  : 'Editor'}
         </span>
         {note.aiExcluded && (
           <span className="flex items-center gap-1">

@@ -2,6 +2,7 @@ import {
   FileText,
   FileUp,
   FolderKanban,
+  Mic,
   NotebookText,
   PanelRight,
   Plus,
@@ -52,8 +53,15 @@ export function HeaderContainer({ onNew, onPanel, onExport }: { onNew(): void; o
         },
         {
           label:
-            ({ tasks: 'My tasks', team: 'Team', graph: 'Graph', trash: 'Trash' } as Record<string, string>)[kind] ??
-            'All notes',
+            (
+              {
+                tasks: 'My tasks',
+                team: 'Team',
+                graph: 'Graph',
+                trash: 'Trash',
+                dictations: 'Dictations',
+              } as Record<string, string>
+            )[kind] ?? 'All notes',
         },
       ];
     },
@@ -67,6 +75,7 @@ export function HeaderContainer({ onNew, onPanel, onExport }: { onNew(): void; o
         team: UsersRound,
         graph: Waypoints,
         trash: Trash2,
+        dictations: Mic,
         category: Shapes,
         project: FolderKanban,
         person: UserRound,

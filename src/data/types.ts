@@ -35,7 +35,8 @@ export type TableName =
   | 'ai_actions'
   | 'chat_threads'
   | 'chat_messages'
-  | 'ai_usage';
+  | 'ai_usage'
+  | 'wispr_imports';
 
 export interface DbChange {
   tables: TableName[];
@@ -167,6 +168,8 @@ export interface NoteFilter {
   projectId?: Id;
   personId?: Id;
   source?: NoteSource;
+  /** e.g. `'wispr'` for Wispr Flow dictations (PRODUCT F16). */
+  sourceDetail?: string;
   from?: Millis;
   to?: Millis;
   sort?: 'newest' | 'oldest';

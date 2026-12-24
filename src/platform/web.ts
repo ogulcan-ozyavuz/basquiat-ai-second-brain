@@ -1,5 +1,7 @@
 import { createWebDb } from '../data/drivers/web';
 import type { Db } from '../data/db';
+import { createWebAttachments } from './webAttachments';
+import { createWebWispr } from './webWispr';
 import type { AppEvents, Platform, ShortcutConfig, WindowLabel } from './types';
 
 /** A supplied database keeps browser integration tests independent of WASM initialization. */
@@ -108,6 +110,8 @@ export async function createWebPlatform(windowLabel: WindowLabel, suppliedDb?: D
     async dbPath() {
       return ':memory:';
     },
+    wispr: createWebWispr(Date.now()),
+    attachments: createWebAttachments(),
     async signalReady() {
       await platform.events.emit('app://ready', {});
     },

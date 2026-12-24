@@ -9,6 +9,7 @@ import {
   isLinkableTitle,
   plainSnippet,
   rewriteWikilinks,
+  stripImageSyntax,
 } from '../extract';
 import {
   PALETTE,
@@ -20,7 +21,7 @@ import {
   type TableName,
 } from '../types';
 import { enqueueJobStatement } from './shared';
-import { NoteConflictError, type NotesRepo, type RepoContext } from './types';
+import { NoteConflictError, type CreateNoteInput, type NotesRepo, type RepoContext } from './types';
 
 /** Maps SQLite's persisted representation to the domain's camelCase fields. */
 export function domainRow<T>(raw: Record<string, unknown>): T {
@@ -102,7 +103,7 @@ export function ftsStatements(
     { sql: 'DELETE FROM notes_fts WHERE note_id = ?', params: [id] },
     {
       sql: 'INSERT INTO notes_fts (note_id,title,body,topics,people) VALUES (?,?,?,?,?)',
-      params: [id, ...[title, body, topics.join(' '), people.join(' ')].map(normalizeForSearch)],
+      params: [id, ...[title, stripImageSyntax(body), topics.join(' '), people.join(' ')].map(normalizeForSearch)],
     },
   ];
 }
@@ -382,6 +383,10 @@ export function noteWhere(filter: NoteFilter, trash = false): { sql: string; par
       params.push(filter[key]!);
     }
   }
+  if (filter.sourceDetail !== undefined) {
+    parts.push('n.source_detail = ?');
+    params.push(filter.sourceDetail);
+  }
   if (filter.personId) {
     parts.push('EXISTS (SELECT 1 FROM note_people np WHERE np.note_id=n.id AND np.person_id=?)');
     params.push(filter.personId);
@@ -397,8 +402,47 @@ export function noteWhere(filter: NoteFilter, trash = false): { sql: string; par
   return { sql: parts.join(' AND '), params };
 }
 
+const NOTE_TABLES: TableName[] = ['notes', 'note_people', 'note_topics', 'topics', 'note_links'];
+
+/** The statements that create a note (row, derived rows, classify job). Other repos add theirs to the same batch. */
+export async function noteInsert(
+  ctx: RepoContext,
+  input: CreateNoteInput,
+): Promise<{ id: string; statements: Statement[]; tables: TableName[] }> {
+  const id = newId();
+  const now = ctx.now();
+  const title = input.title ?? '';
+  const [setting] = await ctx.db.select<{ value: string }>("SELECT value FROM settings WHERE key='ai.autoOrganize'");
+  const queue = !input.aiExcluded && input.enqueueClassify && setting?.value !== 'false';
+  const statements: Statement[] = [
+    {
+      sql: 'INSERT INTO notes (id,title,title_source,body_md,source,source_detail,category_id,category_source,project_id,project_source,ai_excluded,content_hash,ai_status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      params: [
+        id,
+        title,
+        title ? 'user' : 'ai',
+        input.bodyMd,
+        input.source,
+        input.sourceDetail ?? null,
+        input.categoryId ?? null,
+        input.categoryId ? (input.filingBy ?? 'user') : null,
+        input.projectId ?? null,
+        input.projectId ? (input.filingBy ?? 'user') : null,
+        input.aiExcluded ?? false,
+        await noteContentHash(title, input.bodyMd),
+        input.aiExcluded ? 'skipped' : queue ? 'queued' : 'pending',
+        input.createdAt ?? now,
+        now,
+      ],
+    },
+  ];
+  statements.push(...(await markdownStatements(ctx, id, title, input.bodyMd)));
+  if (queue) statements.push(enqueueJobStatement('classify', id, now, now));
+  return { id, statements, tables: [...NOTE_TABLES, ...(queue ? ['ai_jobs' as const] : [])] };
+}
+
 export function createNotesRepo(ctx: RepoContext): NotesRepo {
-  const tables: TableName[] = ['notes', 'note_people', 'note_topics', 'topics', 'note_links'];
+  const tables = NOTE_TABLES;
   async function requireNote(id: string): Promise<Note> {
     const [r] = await ctx.db.select('SELECT * FROM notes WHERE id=?', [id]);
     if (!r) throw new Error('Note not found');
@@ -440,39 +484,9 @@ export function createNotesRepo(ctx: RepoContext): NotesRepo {
   }
   const repo: NotesRepo = {
     async create(input) {
-      const id = newId();
-      const now = ctx.now();
-      const title = input.title ?? '';
-      const [setting] = await ctx.db.select<{ value: string }>(
-        "SELECT value FROM settings WHERE key='ai.autoOrganize'",
-      );
-      const queue = !input.aiExcluded && input.enqueueClassify && setting?.value !== 'false';
-      const statements: Statement[] = [
-        {
-          sql: 'INSERT INTO notes (id,title,title_source,body_md,source,source_detail,category_id,category_source,project_id,project_source,ai_excluded,content_hash,ai_status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-          params: [
-            id,
-            title,
-            title ? 'user' : 'ai',
-            input.bodyMd,
-            input.source,
-            input.sourceDetail ?? null,
-            input.categoryId ?? null,
-            input.categoryId ? (input.filingBy ?? 'user') : null,
-            input.projectId ?? null,
-            input.projectId ? (input.filingBy ?? 'user') : null,
-            input.aiExcluded ?? false,
-            await noteContentHash(title, input.bodyMd),
-            input.aiExcluded ? 'skipped' : queue ? 'queued' : 'pending',
-            now,
-            now,
-          ],
-        },
-      ];
-      statements.push(...(await markdownStatements(ctx, id, title, input.bodyMd)));
-      if (queue) statements.push(enqueueJobStatement('classify', id, now, now));
-      await commitWrite(ctx, statements, [...tables, ...(queue ? ['ai_jobs' as const] : [])], [id]);
-      return requireNote(id);
+      const insert = await noteInsert(ctx, input);
+      await commitWrite(ctx, insert.statements, insert.tables, [insert.id]);
+      return requireNote(insert.id);
     },
     get: detail,
     async getMany(ids, opts) {

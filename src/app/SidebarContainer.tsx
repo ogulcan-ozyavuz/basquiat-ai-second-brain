@@ -1,6 +1,6 @@
 import { useState, type DragEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { FileText, SquareCheck, Users, Network, Settings2, Keyboard, Trash2, Power } from 'lucide-react';
+import { FileText, Mic, SquareCheck, Users, Network, Settings2, Keyboard, Trash2, Power } from 'lucide-react';
 import { useRepoQuery, useRepos } from '../data/query';
 import { Avatar, Kbd, MenuItem, MenuSeparator, toast } from '../design';
 import { getPlatform } from '../platform';
@@ -27,12 +27,14 @@ export function SidebarContainer({
   const [hover, setHover] = useState<string | null>(null);
   const data = useRepoQuery(
     ['shell', 'sidebar', archived],
-    ['categories', 'projects', 'people', 'notes', 'tasks'],
+    ['categories', 'projects', 'people', 'notes', 'tasks', 'settings'],
     async (r) => ({
       categories: await r.categories.list(),
       projects: await r.projects.list({ status: archived ? 'all' : 'active' }),
       people: await r.people.list({ teamOnly: true }),
       count: await r.notes.count({}),
+      dictations: await r.notes.count({ sourceDetail: 'wispr' }),
+      wispr: await r.settings.get('wispr.enabled', false),
       tasks: await r.tasks.board({ scope: 'mine' }),
     }),
   );
@@ -134,6 +136,10 @@ export function SidebarContainer({
           'Library',
           [
             ['All notes', '/notes', FileText, data.data?.count],
+            // PRODUCT F16: shown once Wispr Flow is connected, and kept while dictation notes exist.
+            ...(data.data?.wispr || data.data?.dictations
+              ? [['Dictations', '/dictations', Mic, data.data.dictations]]
+              : []),
             ['My tasks', '/tasks', SquareCheck, data.data?.tasks.filter((t) => t.status !== 'done').length],
             ['Team', '/team', Users],
             ['Graph', '/graph', Network],

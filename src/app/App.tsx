@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { ReposProvider } from '../data/query';
 import { startAiRuntime, type AiRuntime } from '../ai/runtime';
 import { AiRuntimeProvider } from '../features/ask/AiRuntimeContext';
+import { startWisprSync } from '../features/wispr/sync';
 import { Onboarding } from '../features/onboarding/Onboarding';
 import { TooltipProvider, Toaster, Button, toast } from '../design';
 import { bootstrap, type ShellServices } from './bootstrap';
@@ -41,6 +42,7 @@ export function Workspace({ services }: { services: ShellServices }) {
       }
       stops.push(captureListener);
       next = startAiRuntime({ platform, repos });
+      stops.push(startWisprSync({ platform, repos }).stop);
       await platform.signalReady();
       if (!disposed) setRuntime(next);
     }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { Editor, type JSONContent } from '@tiptap/core';
+import { EditorView } from '@tiptap/pm/view';
 import fixture from './__fixtures__/all-elements.md?raw';
 import { NoteEditor, markdownToEditorJson, editorJsonToMarkdown, type NoteEditorHandle } from './index';
 import { editorExtensions, wikilinkTargets, restoreWikilinkTargets } from './markdown';
@@ -303,4 +304,101 @@ it('insert_wikilink_respects_readonly', () => {
   act(() => ref.current?.insertWikilink({ title: 'Same', noteId: 'chosen' }));
   expect(input.textContent).toBe('Read only');
   expect(onChange).not.toHaveBeenCalled();
+});
+
+describe('Images', () => {
+  // Inserting focuses and scrolls the editor; jsdom ranges have no layout APIs.
+  Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect ??= () => new DOMRect();
+  const A = 'attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W2.png';
+  const B = 'attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W3.jpg';
+  function imageSource(names: string[] = [A, B]) {
+    const queue = [...names];
+    return {
+      save: vi.fn(async () => {
+        const next = queue.shift();
+        if (!next) throw new Error('Only PNG, JPEG, GIF and WebP images can be added');
+        return next;
+      }),
+      displayUrl: (src: string) => (src === A || src === B ? `blob:${src}` : ''),
+    };
+  }
+  const png = (name = 'shot.png') => new File([new Uint8Array([0x89, 0x50])], name, { type: 'image/png' });
+  const clipboard = (files: File[], text = '') => ({ files, items: [], getData: () => text });
+
+  it('keeps image Markdown through a round trip, in paragraphs, lists and inline text', () => {
+    for (const md of [
+      `Before\n\n![](${A})\n\nAfter`,
+      `- item\n\n  ![shot](${A})`,
+      `See ![remote](https://example.com/a.png) inline`,
+      `![](<https://example.com/with space.png> "A title")`,
+    ]) {
+      expect(editorJsonToMarkdown(markdownToEditorJson(md))).toBe(md);
+    }
+    const alt = markdownToEditorJson(`![A \\[v2\\] diagram](${A})`);
+    expect(alt.content?.[0]).toMatchObject({
+      type: 'paragraph',
+      content: [{ type: 'image', attrs: { alt: 'A [v2] diagram', src: A } }],
+    });
+  });
+
+  it('pasted images are saved and inserted in order with their canonical src', async () => {
+    const images = imageSource();
+    const { input, onChange } = setup('Start', { images });
+    fireEvent.paste(input, { clipboardData: clipboard([png('one.png'), png('two.png')], 'ignored text') });
+    await vi.waitFor(() => expect(input.querySelectorAll('.editor-image')).toHaveLength(2));
+    expect(images.save).toHaveBeenCalledTimes(2);
+    expect([...input.querySelectorAll('.editor-image img')].map((img) => img.getAttribute('src'))).toEqual([
+      `blob:${A}`,
+      `blob:${B}`,
+    ]);
+    expect(onChange.mock.lastCall![0]).toContain(`![](${A})![](${B})`);
+    expect(input.textContent).not.toContain('ignored text');
+  });
+
+  it('dropped images are inserted; editors without image support or read-only ones save nothing', async () => {
+    // jsdom has no layout, so ProseMirror can't resolve the drop point; pretend it is the document start.
+    vi.spyOn(EditorView.prototype, 'posAtCoords').mockReturnValue({ pos: 0, inside: -1, affinity: 0 });
+    const images = imageSource();
+    const { input, unmount } = setup('', { images });
+    fireEvent.drop(input, { dataTransfer: clipboard([png()]), clientX: 1, clientY: 1 });
+    await vi.waitFor(() => expect(input.querySelectorAll('.editor-image')).toHaveLength(1));
+    unmount();
+
+    const readonly = imageSource();
+    const second = setup('Read only', { images: readonly, editable: false });
+    fireEvent.paste(second.input, { clipboardData: clipboard([png()]) });
+    fireEvent.drop(second.input, { dataTransfer: clipboard([png()]), clientX: 1, clientY: 1 });
+    second.unmount();
+    const capture = setup('Capture');
+    fireEvent.paste(capture.input, { clipboardData: clipboard([png()]) });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(readonly.save).not.toHaveBeenCalled();
+    expect(capture.input.querySelector('.editor-image')).toBeNull();
+  });
+
+  it('a rejected image inserts nothing and the others still land', async () => {
+    const images = imageSource([A]);
+    const { input } = setup('', { images });
+    fireEvent.paste(input, { clipboardData: clipboard([png('ok.png'), png('bad.png')]) });
+    await vi.waitFor(() => expect(images.save).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(input.querySelectorAll('.editor-image')).toHaveLength(1));
+  });
+
+  it('pasting copied image lines restores the images instead of literal text', () => {
+    const { input, onChange } = setup('', { images: imageSource() });
+    fireEvent.paste(input, { clipboardData: clipboard([], `![a](${A})\n![b](${B})`) });
+    expect(input.querySelectorAll('.editor-image')).toHaveLength(2);
+    expect(onChange.mock.lastCall![0]).not.toContain('\\[');
+  });
+
+  it('insertImages adds picked images and a missing file shows a placeholder', () => {
+    const { ref, input, onChange } = setup('Text', { images: imageSource() });
+    act(() => ref.current?.insertImages([A, 'attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W9.gif']));
+    const nodes = input.querySelectorAll('.editor-image');
+    expect(nodes).toHaveLength(2);
+    expect(nodes[1]!.classList.contains('is-missing')).toBe(true);
+    expect(nodes[1]!.textContent).toBe('Image not found');
+    expect(onChange.mock.lastCall![0]).toContain(`![](${A})`);
+  });
 });

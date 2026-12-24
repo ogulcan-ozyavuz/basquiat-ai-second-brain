@@ -7,6 +7,7 @@ import type { Platform } from '../platform/types';
 import type { Repos } from '../data/repos/types';
 import { toast } from '../design';
 import { installQuitHandler } from './beforeQuit';
+import { removeOrphanAttachments } from './attachmentCleanup';
 import { DEFAULT_GLOBAL } from './keymap';
 
 export async function applyStartupPreferences(platform: Platform, repos: Repos, route: string) {
@@ -48,6 +49,10 @@ export async function initializeShell(
     await repos.notes.purgeTrashedBefore(Date.now() - 30 * 86400000).catch(() => {
       toast({ message: 'Could not empty old notes from the trash', tone: 'warning' });
     });
+    // After the purge, so images only purged notes used go too. Not awaited: it only frees disk space.
+    void removeOrphanAttachments(platform.db, platform.attachments, Date.now()).catch((error) =>
+      console.warn('Could not clean up unused images', error),
+    );
   }
   const forceOnboarding =
     typeof location !== 'undefined' &&

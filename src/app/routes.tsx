@@ -10,12 +10,14 @@ import { ProjectPage } from '../features/notes/ProjectPage';
 import { MyTasksPage } from '../features/tasks/MyTasksPage';
 import { TeamPage } from '../features/team/TeamPage';
 import { TrashPage } from '../features/trash/TrashPage';
+import { DictationsPage } from '../features/wispr/DictationsPage';
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/notes" replace />} />
       <Route path="/notes" element={<AllNotesPage />} />
+      <Route path="/dictations" element={<DictationsPage />} />
       <Route path="/note/:id" element={<NotePage />} />
       <Route path="/category/:id" element={<CategoryPage />} />
       <Route path="/project/:id" element={<ProjectPage />} />

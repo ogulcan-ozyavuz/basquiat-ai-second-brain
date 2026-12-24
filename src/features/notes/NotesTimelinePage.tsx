@@ -13,6 +13,7 @@ export function NotesTimelinePage({
   header,
   children,
   personDistribution = false,
+  empty,
 }: {
   scope?: string;
   title?: string;
@@ -20,6 +21,8 @@ export function NotesTimelinePage({
   header?: ReactNode;
   children?: ReactNode;
   personDistribution?: boolean;
+  /** Replaces the "Nothing captured yet" state when the unfiltered list is empty. */
+  empty?: ReactNode;
 }) {
   const repos = useRepos();
   const navigate = useNavigate();
@@ -149,12 +152,14 @@ export function NotesTimelinePage({
           action={<Button onClick={() => state.setFilter({ sort: state.filter.sort })}>Clear filters</Button>}
         />
       ) : (
-        <EmptyState
-          title="Nothing captured yet"
-          action={<ObsidianButton onClick={() => void create()}>New note</ObsidianButton>}
-        >
-          Press ⌃⌥N anywhere on your Mac to write or dictate a note. Basquiat files it for you.
-        </EmptyState>
+        (empty ?? (
+          <EmptyState
+            title="Nothing captured yet"
+            action={<ObsidianButton onClick={() => void create()}>New note</ObsidianButton>}
+          >
+            Press ⌃⌥N anywhere on your Mac to write or dictate a note. Basquiat files it for you.
+          </EmptyState>
+        ))
       )}
     </section>
   );

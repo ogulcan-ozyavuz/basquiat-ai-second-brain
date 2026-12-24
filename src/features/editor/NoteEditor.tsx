@@ -15,8 +15,10 @@ import {
   wikilinkTargets,
 } from './markdown';
 import { PersonMention } from './extensions/mention';
+import { NoteImage } from './extensions/image';
 import { Find, findInEditor } from './find';
 import { suggestionRenderer, type SuggestionItem } from './SuggestionMenu';
+import { toast } from '../../design';
 import type { NoteEditorHandle, NoteEditorProps, WikilinkInsertionTarget } from './types';
 import './editor.css';
 
@@ -57,6 +59,38 @@ function insertPinnedWikilink(editor: Editor, target: WikilinkInsertionTarget, r
     .run();
 }
 
+/** Image files from a paste or drop, in order. Safari/WKWebView may list a pasted screenshot only in `items`. */
+function imageFiles(data: DataTransfer | null | undefined): File[] {
+  if (!data) return [];
+  const files = Array.from(data.files ?? []);
+  const fromItems = files.length
+    ? []
+    : Array.from(data.items ?? [])
+        .filter((item) => item.kind === 'file')
+        .map((item) => item.getAsFile());
+  return [...files, ...fromItems].filter((file): file is File => file !== null && file.type.startsWith('image/'));
+}
+/** Copying image nodes puts their Markdown on the clipboard; pasting only such lines brings the images back. */
+const IMAGE_LINE = /^!\[((?:[^\]\\]|\\.)*)\]\((attachments\/[0-9A-Za-z]{10,40}\.(?:png|jpg|gif|webp))\)$/;
+function imageLines(text: string): Array<{ src: string; alt: string }> | null {
+  const lines = text.trim().split(/\r?\n/).filter(Boolean);
+  const images = lines.map((line) => IMAGE_LINE.exec(line.trim()));
+  if (!lines.length || images.some((match) => !match)) return null;
+  return images.map((match) => ({ src: match![2]!, alt: match![1]!.replace(/\\(.)/g, '$1') }));
+}
+function insertImageNodes(editor: Editor, images: Array<{ src: string; alt?: string }>, at?: number) {
+  if (!editor.isEditable || editor.isDestroyed || !images.length) return;
+  const position = at === undefined ? editor.state.selection.from : Math.min(at, editor.state.doc.content.size);
+  editor
+    .chain()
+    .focus()
+    .insertContentAt(
+      position,
+      images.map(({ src, alt }) => ({ type: 'image', attrs: { src, alt: alt ?? '' } })),
+    )
+    .run();
+}
+
 export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function NoteEditor(props, ref) {
   const current = useRef(props);
   current.current = props;
@@ -69,7 +103,8 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
     immediatelyRender: true,
     shouldRerenderOnTransaction: false,
     extensions: [
-      ...editorExtensions().filter((extension) => extension.name !== 'mention'),
+      ...editorExtensions().filter((extension) => extension.name !== 'mention' && extension.name !== 'image'),
+      NoteImage.configure({ resolveSrc: (src) => current.current.images?.displayUrl(src) ?? src }),
       PersonMention.configure({
         suggestion: {
           char: '@',
@@ -152,11 +187,31 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
         'aria-multiline': 'true',
         spellcheck: 'true',
       },
-      handlePaste(_view, event) {
+      handlePaste(view, event) {
+        if (!editor) return false;
+        const files = imageFiles(event.clipboardData);
+        if (files.length && current.current.images) {
+          event.preventDefault();
+          if (view.editable) void saveAndInsert(editor, files);
+          return true;
+        }
         const text = event.clipboardData?.getData('text/plain');
-        if (text === undefined || !editor) return false;
+        if (text === undefined) return false;
         event.preventDefault();
-        insertLiteral(editor, text);
+        const images = imageLines(text);
+        if (images) insertImageNodes(editor, images);
+        else insertLiteral(editor, text);
+        return true;
+      },
+      handleDrop(view, event, _slice, moved) {
+        if (moved || !editor) return false;
+        const files = imageFiles(event.dataTransfer);
+        if (!files.length) return false;
+        // Swallow image drops everywhere: the webview would otherwise navigate to the file.
+        event.preventDefault();
+        if (!view.editable || !current.current.images) return true;
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+        void saveAndInsert(editor, files, at);
         return true;
       },
       handleKeyDown(view, event) {
@@ -183,6 +238,24 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
     },
     onBlur: () => current.current.onBlur?.(),
   });
+  /** Saves every image first, then inserts them together so they stay in order. */
+  async function saveAndInsert(target: Editor, files: File[], at?: number) {
+    const images = current.current.images;
+    if (!images) return;
+    const srcs: string[] = [];
+    for (const file of files) {
+      try {
+        srcs.push(await images.save(file));
+      } catch (error) {
+        toast({ message: error instanceof Error ? error.message : String(error), tone: 'warning' });
+      }
+    }
+    insertImageNodes(
+      target,
+      srcs.map((src) => ({ src })),
+      at,
+    );
+  }
   useEffect(() => {
     if (!editor) return;
     editor.setEditable(props.editable ?? true, false);
@@ -212,6 +285,13 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
       },
       insertWikilink: (target) => {
         if (editor) insertPinnedWikilink(editor, target);
+      },
+      insertImages: (srcs) => {
+        if (editor)
+          insertImageNodes(
+            editor,
+            srcs.map((src) => ({ src })),
+          );
       },
     }),
     [editor],

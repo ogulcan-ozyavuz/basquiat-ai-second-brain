@@ -192,6 +192,8 @@ export interface CreateNoteInput {
   filingBy?: Actor;
   /** Enqueue a classify job now (capture saves). Ignored when aiExcluded or setting `ai.autoOrganize` is false. */
   enqueueClassify: boolean;
+  /** When the thought happened, if not now (imports). Default now; `updated_at` is always now. */
+  createdAt?: Millis;
 }
 
 export interface NotesRepo {
@@ -460,6 +462,31 @@ export interface ExportRepo {
   allNotes(): Promise<Array<{ relPath: string; content: string }>>;
 }
 
+// ── Wispr Flow dictations (PRODUCT F16) ────────────────────────────────────
+
+export interface DictationImport {
+  /** Wispr `History.transcriptEntityId`. */
+  entryId: string;
+  bodyMd: string;
+  app: string | null;
+  appName: string | null;
+  dictatedAt: Millis;
+}
+
+export interface DictationsRepo {
+  /**
+   * Creates the note (`source 'import'`, `source_detail 'wispr'`, created at the dictation time, classify queued)
+   * and its `wispr_imports` row in one batch. An entry already in the ledger fails the whole batch.
+   */
+  import(entry: DictationImport): Promise<Note>;
+  /** Which of these entry ids were ever imported (including ones whose note was trashed or purged). */
+  importedIds(entryIds: string[]): Promise<Set<string>>;
+  /** Dictation time of the newest imported entry, or null. */
+  newestDictatedAt(): Promise<Millis | null>;
+  /** Where a Wispr note was dictated; null for other notes. */
+  sourceFor(noteId: Id): Promise<{ app: string | null; appName: string | null } | null>;
+}
+
 // ── Aggregate ──────────────────────────────────────────────────────────────
 
 export interface Repos {
@@ -481,4 +508,5 @@ export interface Repos {
   chat: ChatRepo;
   graph: GraphRepo;
   exporter: ExportRepo;
+  dictations: DictationsRepo;
 }

@@ -2,6 +2,7 @@
 import type { Db } from './db';
 import init001 from './migrations/001_init.sql?raw';
 import briefStaleness002 from './migrations/002_brief_staleness.sql?raw';
+import wispr003 from './migrations/003_wispr.sql?raw';
 
 export interface Migration {
   version: number;
@@ -11,6 +12,7 @@ export interface Migration {
 export const MIGRATIONS: Migration[] = [
   { version: 1, sql: init001 },
   { version: 2, sql: briefStaleness002 },
+  { version: 3, sql: wispr003 },
 ];
 
 /** Runs every migration newer than `PRAGMA user_version`, each in its own transaction. Returns the final version. */

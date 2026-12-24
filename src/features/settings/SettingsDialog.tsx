@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Settings2, Keyboard, Sparkles, Tags, Users, Database, X } from 'lucide-react';
+import { Settings2, Keyboard, Sparkles, Tags, Users, Mic, Database, X } from 'lucide-react';
 import type { SettingsSection } from '../../app/context';
 import { GeneralSection } from './GeneralSection';
 import { AiSection } from './AiSection';
@@ -7,6 +7,7 @@ import { CategoriesSection } from './CategoriesSection';
 import { TeamSection } from './TeamSection';
 import { DataSection } from './DataSection';
 import { ShortcutsSection } from './ShortcutsSection';
+import { WisprSection } from './WisprSection';
 
 const sections = [
   { id: 'general', label: 'General', icon: Settings2, component: GeneralSection },
@@ -14,6 +15,7 @@ const sections = [
   { id: 'ai', label: 'AI', icon: Sparkles, component: AiSection },
   { id: 'categories', label: 'Categories', icon: Tags, component: CategoriesSection },
   { id: 'team', label: 'Team', icon: Users, component: TeamSection },
+  { id: 'wispr', label: 'Wispr Flow', icon: Mic, component: WisprSection },
   { id: 'data', label: 'Data', icon: Database, component: DataSection },
 ] as const;
 export function SettingsDialog({

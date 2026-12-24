@@ -1,3 +1,4 @@
+import { stripImageSyntax } from '../data/extract';
 import { cached, errorText, truncate, visible, type AiDeps } from './deps';
 import { classifySchema, tool } from './schemas';
 import { classifyPrompt } from './prompts/classify';
@@ -23,7 +24,7 @@ export async function runClassify(noteId: string, deps: AiDeps) {
       // short on Haiku 5.5 (live check), forcing a second paid call. Room for thinking plus the filing.
       max_tokens: 4096,
       system: [cached(classifyPrompt(deps.today(), deps.timeZone)), cached(JSON.stringify(context))],
-      messages: [{ role: 'user', content: truncate(note.title + '\n' + note.bodyMd, 12000) }],
+      messages: [{ role: 'user', content: truncate(note.title + '\n' + stripImageSyntax(note.bodyMd), 12000) }],
       tools: [tool('file_note', classifySchema, 'Classify the note')],
       tool_choice: { type: 'auto' },
     };

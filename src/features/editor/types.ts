@@ -13,6 +13,15 @@ export type NoteEditorHandle = {
   clearFind(): void;
   insertText(text: string): void;
   insertWikilink(target: WikilinkInsertionTarget): void;
+  /** Inserts stored images (canonical `src`s) at the cursor, in order. Ignored when read-only. */
+  insertImages(srcs: string[]): void;
+};
+/** Image support for an editor (PRODUCT F4 §9); editors without it ignore pasted and dropped images. */
+export type EditorImageSource = {
+  /** Stores an image and returns its canonical Markdown `src` (`attachments/<name>`). Rejects with a message. */
+  save(file: Blob): Promise<string>;
+  /** URL the webview can load for a `src`. */
+  displayUrl(src: string): string;
 };
 export type NoteEditorProps = {
   valueMd: string;
@@ -26,4 +35,5 @@ export type NoteEditorProps = {
   onBlur?(): void;
   initialWikilinkTargets?: Array<WikilinkTarget & { color?: PaletteKey | null }>;
   className?: string;
+  images?: EditorImageSource;
 };

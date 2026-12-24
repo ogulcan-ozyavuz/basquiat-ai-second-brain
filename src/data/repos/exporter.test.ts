@@ -73,3 +73,24 @@ test('export keeps every file name under the 255-byte macOS limit, on a characte
     f.close();
   }
 });
+test('exported notes point at the images copied next to them', async () => {
+  const f = await makeRepos();
+  try {
+    const image = '![Sketch](attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W2.png)';
+    const note = await f.repos.notes.create({
+      title: 'Board',
+      bodyMd: `${image}\n\n[doc](attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W3.webp)`,
+      source: 'editor',
+      enqueueClassify: false,
+    });
+    // A single note is saved wherever the user picks; its images go to `attachments/` beside it.
+    expect((await f.repos.exporter.noteMarkdown(note.id)).content).toContain(image);
+    // Export all writes `<Category>/<file>.md`, one folder below `attachments/`.
+    const [file] = await f.repos.exporter.allNotes();
+    expect(file!.relPath.split('/')).toHaveLength(2);
+    expect(file!.content).toContain('![Sketch](../attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W2.png)');
+    expect(file!.content).toContain('[doc](attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W3.webp)');
+  } finally {
+    f.close();
+  }
+});

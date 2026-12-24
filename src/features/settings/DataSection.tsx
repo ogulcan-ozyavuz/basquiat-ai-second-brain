@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRepos } from '../../data/query';
 import { Button, toast } from '../../design';
+import { attachmentNames } from '../../lib/attachments';
 import { getPlatform } from '../../platform';
 import { Field, useSettingsAction } from './controls';
 export function DataSection() {
@@ -49,7 +50,10 @@ export function DataSection() {
           Back up now
         </Button>
       </Field>
-      <Field label="Export" help="Download every note as Markdown, organized into category folders.">
+      <Field
+        label="Export"
+        help="Download every note as Markdown, organized into category folders, with images in an attachments folder."
+      >
         <Button
           disabled={action.busy}
           onClick={() =>
@@ -58,6 +62,8 @@ export function DataSection() {
               if (!dir) return;
               const files = await repos.exporter.allNotes();
               await platform.files.writeFiles(dir, files);
+              const images = [...new Set(files.flatMap((file) => attachmentNames(file.content)))];
+              if (images.length) await platform.attachments.copyTo(dir, images);
               toast({ message: `${files.length} notes exported`, tone: 'success' });
             })
           }

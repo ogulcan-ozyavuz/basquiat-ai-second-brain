@@ -61,3 +61,9 @@ test('ordinary_table_fallback_supports_index_writes_and_search', async () => {
   await f.repos.notes.update(n.id, { title: 'Changed ışık' });
   expect((await f.repos.search.notes('changed'))[0]?.noteId).toBe(n.id);
 });
+test('images are indexed by their alt text, never their file names', async () => {
+  const n = await note('Board', 'Before ![Whiteboard sketch](attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W2.png) after');
+  expect((await f.repos.search.notes('whiteboard'))[0]?.noteId).toBe(n.id);
+  expect(await f.repos.search.notes('png')).toEqual([]);
+  expect(await f.repos.search.notes('attachments')).toEqual([]);
+});

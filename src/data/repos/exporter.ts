@@ -1,3 +1,4 @@
+import { relocateAttachments } from '../../lib/attachments';
 import type { ExportRepo, RepoContext } from './types';
 
 interface ExportRow {
@@ -77,7 +78,8 @@ export function createExportRepo(ctx: RepoContext): ExportRepo {
         // macOS's default filesystem is case-insensitive; reserve the final path, not just the title.
         while (used.has(relPath.toLocaleLowerCase('en-US'))) relPath = `${base} (${suffix++}).md`;
         used.add(relPath.toLocaleLowerCase('en-US'));
-        return { relPath, content: note.content };
+        // Notes sit one folder below the export root; their images are copied to `<root>/attachments/`.
+        return { relPath, content: relocateAttachments(note.content, '../') };
       });
     },
   };

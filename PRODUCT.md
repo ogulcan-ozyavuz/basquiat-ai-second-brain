@@ -114,8 +114,8 @@ memory, and keeps what you've delegated in plain sight, without you ever filing 
 
 | Area | Features |
 |---|---|
-| Capture | Global Quick Note (⌃⌥N) and Quick Task (⌃⌥T) panel; Wispr Flow dictation works in it |
-| Notes | Markdown editor (TipTap), titles, pins, private-from-AI flag, wikilinks `[[…]]`, mentions `@…`, hashtags `#…`, trash with 30-day retention, version history for safety |
+| Capture | Global Quick Note (⌃⌥N) and Quick Task (⌃⌥T) panel; Wispr Flow dictation works in it; every Wispr Flow dictation made anywhere becomes a note (F16) |
+| Notes | Markdown editor (TipTap), titles, pins, private-from-AI flag, wikilinks `[[…]]`, mentions `@…`, hashtags `#…`, images (paste, drop, pick), trash with 30-day retention, version history for safety |
 | Organization | AI categories, projects, people, topics, titles, summaries, key points, insights, action items |
 | Views | All notes timeline; category, project, person pages; 3-pane main window; command palette search |
 | Graph | Right-panel graph (Local/Global), full graph view, filters, Links tab |
@@ -125,10 +125,9 @@ memory, and keeps what you've delegated in plain sight, without you ever filing 
 
 ### 6.2 Later (v1.x / v2), designed for but not built
 
-- Import: Obsidian vault, Apple Notes, Notion export, **Wispr Flow history**. The user wants to discuss
-  the Wispr method later (§16).
+- Import: Obsidian vault, Apple Notes, Notion export.
 - Dark mode (tokens are semantic, so it is a token swap).
-- Images and file attachments in notes.
+- File attachments other than images in notes.
 - Due-date reminders and notifications.
 - Embedding-based semantic search (local model).
 - Team members using the app (sync, accounts). The data model keeps stable ULIDs and `updated_at` on
@@ -165,6 +164,7 @@ memory, and keeps what you've delegated in plain sight, without you ever filing 
 | Sidebar | Route | Center | Right panel |
 |---|---|---|---|
 | Library › All notes | `/notes` | Timeline | Graph (Global) |
+| Library › Dictations | `/dictations` | Timeline of Wispr Flow notes (F16); shown while Wispr Flow is on or such notes exist | Graph (Global) |
 | Library › My tasks | `/tasks` | Personal board | Hidden by default |
 | Library › Team | `/team` | Team board | Hidden by default |
 | Library › Graph | `/graph` | Full graph (spans right) | — |
@@ -283,7 +283,7 @@ saving and shows "Add a task title".
 
 1. Layout per `DESIGN.md` §8.2: NoteHeader, TabCard (Note · Summary · Tasks), AI command bar.
 2. Editor: TipTap 3 with StarterKit, Placeholder, Link, TaskList/TaskItem, a Mention extension for people
-   (`@`), a custom Wikilink node (`[[`), a Hashtag mark (`#`), and Markdown round-trip via
+   (`@`), a custom Wikilink node (`[[`), a Hashtag mark (`#`), an Image node, and Markdown round-trip via
    `@tiptap/markdown`. **Markdown is the canonical storage format** (`notes.body_md`).
 3. Autosave 600 ms after the last change and on blur, route change and window hide. The title saves the
    same way. Saving updates `content_hash` (SHA-256 of `title + "\n" + body_md`), `updated_at`, the FTS
@@ -302,7 +302,7 @@ saving and shows "Add a task title".
 5. Category and project chips change filing; a manual change sets `category_source`/`project_source` to
    `'user'` (locked from AI).
 6. Note menu (`⋯`): Pin/Unpin, Private from AI (toggle, §10.9), Move to category…, Move to project…,
-   Version history, Export as Markdown, Move to trash.
+   Version history, Insert image…, Export as Markdown, Move to trash.
 7. Version history: a snapshot (`note_versions`) is stored before every AI edit of user content (the note
    actions agent's `replace_note` / `append_to_note`; classification only fills empty or AI-owned titles
    and takes no snapshot), before every restore,
@@ -310,6 +310,17 @@ saving and shows "Add a task title".
    lists versions with time and reason, previews one, and restores it.
 8. Delete moves the note to trash (`deleted_at`), shows an Undo toast, and removes it from views, graph
    and AI retrieval. Trash purges notes older than 30 days on app start.
+9. Images. Paste (e.g. a ⌘⌃⇧4 screenshot), drop image files from Finder, or Note menu › Insert image… (open
+   dialog, several at once) in the note editor. Each image is copied to
+   `~/Library/Application Support/com.ogulcan.basquiat/attachments/<ULID>.<ext>` (PNG, JPEG, GIF, WebP;
+   the type comes from the file's bytes; max 25 MB; anything else shows a toast and is skipped) and written
+   to the body as `![alt](attachments/<name>)`, so exported notes keep working. Several images keep their
+   order; dropped ones land at the drop point. Images show as blocks (`DESIGN.md` §3.2), can be selected,
+   dragged and deleted; a missing file shows a placeholder. Read-only editors and Quick Capture take no
+   images. Copying image nodes and pasting them elsewhere in a note restores the images. Search, list
+   snippets, classification and Ask AI read an image as its alt text, never the file name; the note actions
+   agent sees the image lines and is told to keep them. On main-window start, stored images older than
+   24 h that no note body (trash included) or saved version mentions are deleted.
 
 **AC**
 
@@ -320,6 +331,10 @@ saving and shows "Add a task title".
   linking note.
 - AC4.4 A manually changed category stays after the AI re-classifies the note.
 - AC4.5 Restoring a version replaces title and body and creates a `before_restore` snapshot.
+- AC4.6 A pasted or dropped image appears inline, is saved as `![](attachments/<name>)`, and is still shown
+  after the note is reopened and after an app restart; a non-image or > 25 MB file is refused with a toast.
+- AC4.7 Searching a file extension (`png`) finds nothing; searching an image's alt text finds its note.
+- AC4.8 An image used only by a note's older version survives the startup cleanup.
 
 ### F5. AI organization (classify)
 
@@ -558,6 +573,7 @@ Per `DESIGN.md` §8.7.
 - **Categories:** reorder, rename, color, description, archive (archiving reassigns its notes to
   "Uncategorized" = `category_id NULL`, which re-queues them for classification).
 - **Team:** F12.
+- **Wispr Flow:** F16 (connection status, on/off, per-app inclusion, import of earlier dictations).
 - **Data:** DB path + Reveal in Finder, last backup + Back up now, Export all as Markdown.
 
 ### F15. App lifecycle, menu bar, login item
@@ -567,20 +583,60 @@ Per `DESIGN.md` §8.7.
 - Closing the main window hides it; the AI queue keeps running while the app runs (§11.5 risk note).
 - Menu bar menu per `DESIGN.md` §8.8.
 
-### F16. Wispr Flow (v1 compatibility only)
+### F16. Wispr Flow dictations
 
-- No integration code in v1. Wispr Flow works because the capture editor is a focused text field. This is
-  covered by AC1.5.
-- `notes.source_detail` exists for a future Wispr history import (`'wispr'`, shown with the `Mic` icon).
+Wispr Flow has no dictation API or webhook; its desktop app keeps every dictation in a local SQLite file
+(`~/Library/Application Support/Wispr Flow/flow.sqlite`, table `History`). Basquiat reads that file
+read-only and turns dictations into notes. Dictation into the open capture panel still works as before (AC1.5).
+
+**Behavior**
+
+1. Settings › Wispr Flow: connection status ("Connected · last dictation N min ago", "Wispr Flow not found",
+   or "Can't read Wispr Flow history. It may have been updated." with the error), a switch "Save every
+   dictation as a note" (off by default; `settings.wispr.enabled`), and the apps found in the history with
+   their dictation counts, each included by default (`settings.wispr.excludedApps`: bundle ids, `''` = no app
+   recorded).
+2. Turning the switch on stores `settings.wispr.since = now`. While it is on, the main window polls the history
+   every 5 s and imports every **finished** dictation made since then, oldest first: status `formatted` with
+   non-empty `formattedText` (that text), or status `raw_transcript` with non-empty `asrText` at least 10 min old
+   (Wispr gave up formatting it; that text). Dismissed, empty, failed, in-progress and archived rows are
+   skipped, as are dictations into Basquiat itself (`com.ogulcan.basquiat`, legacy `com.ogulcan.notetaker`),
+   which are already notes. Each poll re-reads from 2 h before the newest import, because Wispr finishes rows
+   in place.
+3. Each dictation becomes a note: `source = 'import'`, `source_detail = 'wispr'`, `created_at` = dictation
+   time (`updated_at` = now), empty AI-owned title, body = the dictated text as literal Markdown (headings,
+   lists, `#tags`, `@mentions` and `[[links]]` are escaped so they stay text), classify queued like a capture
+   save. The note and its `wispr_imports` ledger row are written in one batch.
+4. The ledger is never pruned: a dictation whose note was trashed or purged is never imported again.
+5. "Import N earlier dictations" (shown while on, N = finished dictations from included apps dictated before
+   `since` and not yet imported) asks for confirmation (each becomes a note the AI titles and files with the
+   user's API key), then imports them with progress.
+6. Library › Dictations (`/dictations`) lists Wispr notes; they also appear in All notes. The note header shows
+   `Mic` and "Dictation · {app name}" (app name resolved from the bundle id via Spotlight, else a readable
+   form of the id).
+7. Read failures show in Settings only; polling never toasts.
+
+**AC**
+
+- AC16.1 With the switch on, a finished dictation appears as a note in Dictations within 10 s, dated at the
+  dictation time, and is classified like a capture.
+- AC16.2 Dictations made before turning it on, into excluded apps, into Basquiat, or still unfinished are
+  not imported automatically; a raw transcript Wispr never formats is imported after 10 min.
+- AC16.3 Trashing or purging a dictation note never brings it back.
+- AC16.4 Dictated `# heading`, `- item`, `#tag`, `@handle` and `[[Title]]` stay literal text.
+- AC16.5 A Wispr history without the expected columns shows the "Can't read" status and imports nothing.
 
 ### F17. Data safety and export
 
 - Daily backup: on launch and every 24 h while running, `VACUUM INTO` a file
   `backups/basquiat-YYYYMMDD-HHmm.db` next to the DB; keep the latest 7.
 - Export one note: save dialog, Markdown with YAML front matter (`title`, `created`, `updated`,
-  `category`, `project`, `people`, `topics`).
+  `category`, `project`, `people`, `topics`); the note's images are copied to `attachments/` next to the file.
 - Export all: choose a folder; writes `<Category>/<YYYY-MM-DD> <title>.md` (sanitized names, duplicate
-  suffixes ` (2)`), skipping trash.
+  suffixes ` (2)`), skipping trash; every referenced image is copied to `<folder>/attachments/` and image
+  links are rewritten to `../attachments/<name>`.
+- Images are files beside the database, not in it: the daily backup does not include them (Time Machine
+  covers the folder).
 
 ### F18. Onboarding
 
@@ -825,6 +881,18 @@ CREATE TABLE ai_usage (
   cache_read_tokens INTEGER NOT NULL DEFAULT 0,
   created_at        INTEGER NOT NULL
 );
+
+CREATE TABLE wispr_imports (                            -- 003_wispr.sql (F16); rows are never deleted
+  entry_id     TEXT PRIMARY KEY,                       -- Wispr History.transcriptEntityId
+  note_id      TEXT REFERENCES notes(id) ON DELETE SET NULL,
+  app          TEXT,                                   -- macOS bundle id; NULL = unknown
+  app_name     TEXT,
+  dictated_at  INTEGER NOT NULL,
+  imported_at  INTEGER NOT NULL
+);
+CREATE INDEX idx_wispr_imports_note     ON wispr_imports(note_id);
+CREATE INDEX idx_wispr_imports_dictated ON wispr_imports(dictated_at);
+CREATE INDEX idx_notes_source_detail    ON notes(source_detail) WHERE source_detail IS NOT NULL;
 
 CREATE VIRTUAL TABLE notes_fts USING fts5(
   note_id UNINDEXED,
@@ -1146,6 +1214,13 @@ flowchart LR
 | `hide_capture` | `{restore_focus: boolean}` | Hides; if `restore_focus` and the main window wasn't frontmost, hides the app |
 | `show_main` | `{route?}` | Shows and focuses the main window; emits `main://navigate` |
 | `db_path` | `→ string` | For Settings › Data and backups |
+| `wispr_status` | `→ {state: "ok" or "not_found" or "error", path, error, appVersion, lastDictationAt}` | Opens Wispr Flow's `flow.sqlite` read-only (`query_only`) and checks the required `History` columns; an `error` starting `schema:` means Wispr changed its format |
+| `wispr_read` | `{sinceMs} → entries[]` | Rows dictated at or after `sinceMs`, oldest first: id, status, formattedText, asrText, app, appName, dictatedAt, numWords, isArchived. Never selects the audio/screenshot BLOBs. App names are cached per bundle id |
+| `attachments_dir` | `→ string` | `<app data>/attachments`; the webview shows files through the asset protocol (`convertFileSrc`), scope `$APPDATA/attachments/*`, CSP `img-src … asset: http://asset.localhost` |
+| `attachment_write` | raw IPC body (image bytes) + header `x-attachment-id: <ULID>` `→ name` | Extension from magic bytes (png, jpg, gif, webp), ≤ 25 MB, created with `create_new` (never overwrites) |
+| `attachment_import` | `{id, path} → name` | Same checks for a file picked in the open dialog |
+| `attachments_list` / `attachments_remove` | `→ [{name, modifiedAt}]` / `{names}` | Only bare `<id>.<ext>` names; regular files only |
+| `attachments_copy` | `{dir, names} → names copied` | Copies into `<dir>/attachments/` for export; missing files skipped; refuses symlinked targets |
 
 Params use `?` positional placeholders. Allowed param types: string, number, boolean (stored as 0/1),
 null.
@@ -1206,7 +1281,7 @@ basquiat/
 ├─ capture.html                   # quick capture window
 ├─ src-tauri/
 │  ├─ Cargo.toml · tauri.conf.json · capabilities/default.json · icons/
-│  └─ src/ main.rs · lib.rs · db.rs · keychain.rs · shortcuts.rs · windows.rs · tray.rs
+│  └─ src/ main.rs · lib.rs · db.rs · keychain.rs · shortcuts.rs · windows.rs · tray.rs · wispr.rs · attachments.rs
 ├─ src/
 │  ├─ design/      tokens.css · primitives/*.tsx · index.ts
 │  ├─ platform/    index.ts (commands, events, window, keychain, dialogs; web fallbacks)
@@ -1215,7 +1290,7 @@ basquiat/
 │  ├─ lib/         parseTask.ts · trDates.ts · dates.ts · ids.ts · position.ts · hash.ts · markdown.ts
 │  ├─ app/         main.tsx · App.tsx · routes.tsx · layout/{Sidebar,HeaderBar,RightPanel,ResizeHandle}.tsx · shortcuts.ts
 │  ├─ capture/     main.tsx · CapturePanel.tsx · NoteMode.tsx · TaskMode.tsx
-│  ├─ features/    notes/ · editor/ · tasks/ · team/ · graph/ · ask/ · links/ · palette/ · settings/ · onboarding/ · trash/
+│  ├─ features/    notes/ · editor/ · tasks/ · team/ · graph/ · ask/ · links/ · palette/ · settings/ · onboarding/ · trash/ · wispr/
 │  └─ dev/         seed.ts (deterministic demo + synthetic scale data)
 └─ e2e/            *.spec.ts (Playwright, web mode)
 ```
@@ -1338,8 +1413,8 @@ agents with disjoint folders, integrated by the lead. The implementation plan de
 
 **Open questions (deferred by the user or for later)**
 
-- Q1 Wispr Flow: import its history (it has a local database), watch its output, or keep relying on
-  dictation into the capture panel? To discuss after v1.
+- Q1 ~~Wispr Flow: import its history, watch its output, or keep relying on dictation into the capture
+  panel?~~ Decided: read its local history continuously (F16).
 - Q2 Import priority among Obsidian, Apple Notes and Notion.
 - Q3 Should team members ever see their tasks (sync/sharing)? Would change the backend in v2.
 

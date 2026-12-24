@@ -6,8 +6,10 @@ import { shortcutLabel } from '../../app/keymap';
 import { useKeymap } from '../../app/useKeymap';
 import { useRepoQuery, useRepos } from '../../data/query';
 import type { NoteDetail, PaletteKey } from '../../data/types';
-import { Button, IconButton } from '../../design';
-import { NoteEditor, type EditorSuggestionSource, type NoteEditorHandle } from '../editor';
+import { Button, IconButton, toast } from '../../design';
+import { attachmentName, attachmentSrc } from '../../lib/attachments';
+import { getPlatform } from '../../platform';
+import { NoteEditor, type EditorImageSource, type EditorSuggestionSource, type NoteEditorHandle } from '../editor';
 import { AICommandBar } from '../ask/AICommandBar';
 import { NoteHeader } from './NoteHeader';
 import { NoteTabs } from './NoteTabs';
@@ -97,6 +99,23 @@ function OpenNote({
     }),
     [repos],
   );
+  const images = useMemo<EditorImageSource>(() => {
+    const platform = getPlatform();
+    return {
+      save: async (file) => attachmentSrc(await platform.attachments.save(new Uint8Array(await file.arrayBuffer()))),
+      displayUrl: (src) => {
+        const name = attachmentName(src);
+        return name ? platform.attachments.displayUrl(name) : src;
+      },
+    };
+  }, []);
+  const insertImage = useCallback(() => {
+    setTab('note');
+    void getPlatform()
+      .attachments.pick()
+      .then((names) => editor.current?.insertImages(names.map(attachmentSrc)))
+      .catch((error) => toast({ message: error instanceof Error ? error.message : String(error), tone: 'warning' }));
+  }, []);
   useEffect(() => {
     if (params.get('focus') === 'title') document.querySelector<HTMLInputElement>('[aria-label="Note title"]')?.focus();
   }, [params]);
@@ -176,7 +195,7 @@ function OpenNote({
               >
                 <SquarePen size={16} strokeWidth={1.75} />
               </IconButton>
-              <NoteMenu note={note} flush={save.flush} />
+              <NoteMenu note={note} flush={save.flush} onInsertImage={insertImage} />
             </div>
           }
         >
@@ -213,6 +232,7 @@ function OpenNote({
               suggestions={suggestions}
               initialWikilinkTargets={initialTargets}
               onBlur={flush}
+              images={images}
               onChange={(bodyMd, meta) => save.change({ bodyMd, wikilinkTargets: meta.wikilinkTargets })}
             />
           </div>

@@ -5,8 +5,17 @@ import { useRepoQuery, useRepos } from '../../data/query';
 import type { NoteDetail } from '../../data/types';
 import { Button, Dialog, Menu, toast } from '../../design';
 import { getPlatform } from '../../platform';
+import { exportNoteMarkdown } from './exportNote';
 import { VersionHistoryDialog } from './VersionHistoryDialog';
-export function NoteMenu({ note, flush }: { note: NoteDetail; flush: () => Promise<void> }) {
+export function NoteMenu({
+  note,
+  flush,
+  onInsertImage,
+}: {
+  note: NoteDetail;
+  flush: () => Promise<void>;
+  onInsertImage(): void;
+}) {
   const repos = useRepos();
   const navigate = useNavigate();
   const [history, showHistory] = useState(false);
@@ -41,14 +50,14 @@ export function NoteMenu({ note, flush }: { note: NoteDetail; flush: () => Promi
           { value: 'category', label: 'Move to category…', onSelect: () => setMove('category') },
           { value: 'project', label: 'Move to project…', onSelect: () => setMove('project') },
           { value: 'history', label: 'Version history', onSelect: () => showHistory(true) },
+          { value: 'image', label: 'Insert image…', onSelect: onInsertImage },
           {
             value: 'export',
             label: 'Export as Markdown',
             onSelect: () =>
               run(async () => {
                 await flush();
-                const file = await repos.exporter.noteMarkdown(note.id);
-                await getPlatform().files.saveText({ defaultName: file.fileName, content: file.content });
+                await exportNoteMarkdown(getPlatform(), repos, note.id);
               }),
           },
           {

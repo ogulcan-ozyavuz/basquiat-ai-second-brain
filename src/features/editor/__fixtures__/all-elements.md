@@ -21,6 +21,8 @@ Paragraph with **bold**, *italic*, ~~strike~~, and İıŞşĞğÜüÖöÇç.
 
 Inline `const value = 1` and [a link](https://example.com).
 
+![Pricing table](attachments/01JFZ8K3M4N5P6Q7R8S9T0V1W2.png)
+
 ```ts
 const greeting = 'Merhaba';
 console.log(greeting);

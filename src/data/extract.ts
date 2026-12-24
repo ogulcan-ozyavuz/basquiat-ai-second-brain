@@ -49,9 +49,15 @@ export function rewriteWikilinks(md: string, titles: string[], replacement: stri
   return result + md.slice(copiedThrough);
 }
 
+/** Images as their alt text (PRODUCT F4 §9): search, snippets and AI prompts never see file names or URLs. */
+export function stripImageSyntax(md: string): string {
+  return md.replace(/!\[((?:[^\]\\]|\\.)*)\]\((?:<[^>\n]*>|[^)\s]*)(?:\s+"(?:[^"\\]|\\.)*")?\)/g, (_, alt: string) =>
+    alt.replace(/\\(.)/g, '$1'),
+  );
+}
+
 export function plainSnippet(md: string, max: number): string {
-  return md
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+  return stripImageSyntax(md)
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^\s{0,3}(?:#{1,6}\s+|>\s*|[-*+]\s+(?:\[[ xX]\]\s*)?|\d+\.\s+)/gm, '')

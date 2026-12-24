@@ -304,3 +304,52 @@
 .editor-wikilink[data-color='teal']::before {
   background: var(--color-id-teal);
 }
+/* Images (DESIGN §6.4 editor typography): inline nodes shown as blocks, natural size up to the column width. */
+.note-editor .editor-image {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px 0 12px;
+  border-radius: var(--radius-md);
+  line-height: 0;
+  cursor: grab;
+}
+.note-editor .editor-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 560px;
+  height: auto;
+  border: 1px solid var(--color-line-subtle);
+  border-radius: var(--radius-md);
+}
+.note-editor .editor-image.ProseMirror-selectednode img,
+.note-editor .editor-image.ProseMirror-selectednode .editor-image-missing {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+/* ProseMirror puts a caret separator before an inline node that starts a paragraph; next to a block-displayed
+   image it would open an empty line above it. Out of flow it still holds the caret. */
+.note-editor .tiptap img.ProseMirror-separator:has(+ .editor-image) {
+  position: absolute;
+}
+.note-editor .editor-image-missing {
+  display: none;
+}
+.note-editor .editor-image.is-missing img {
+  display: none;
+}
+.note-editor .editor-image.is-missing .editor-image-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 240px;
+  max-width: 100%;
+  height: 96px;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-subtle);
+  color: var(--color-fg-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}

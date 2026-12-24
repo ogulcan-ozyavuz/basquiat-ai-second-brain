@@ -4,6 +4,7 @@ import { createAiLogRepo } from './aiLog';
 import { createCategoriesRepo } from './categories';
 import { createChatRepo } from './chat';
 import { createClassificationRepo } from './classification';
+import { createDictationsRepo } from './dictations';
 import { createExportRepo } from './exporter';
 import { createGraphRepo } from './graph';
 import { createJobsRepo } from './jobs';
@@ -37,8 +38,9 @@ export function createRepos(ctx: RepoContext): Repos {
     jobs: createJobsRepo(ctx),
     aiLog: createAiLogRepo(ctx),
     chat: createChatRepo(ctx),
-    graph: createGraphRepo(ctx),
     exporter: createExportRepo(ctx),
+    dictations: createDictationsRepo(ctx),
+    graph: createGraphRepo(ctx),
   };
 }
 

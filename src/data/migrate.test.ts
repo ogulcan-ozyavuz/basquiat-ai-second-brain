@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { createNodeDb } from './drivers/node';
-import { migrate } from './migrate';
+import { migrate, MIGRATIONS } from './migrate';
+
+const LATEST = Math.max(...MIGRATIONS.map((m) => m.version));
 
 describe('migrate', () => {
   it('creates the schema once and is idempotent', async () => {
     const db = createNodeDb();
-    expect(await migrate(db)).toBe(2);
-    expect(await migrate(db)).toBe(2);
+    expect(await migrate(db)).toBe(LATEST);
+    expect(await migrate(db)).toBe(LATEST);
     const tables = await db.select<{ name: string }>(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('notes', 'tasks', 'notes_fts', 'ai_jobs') ORDER BY name",
     );
@@ -17,10 +19,10 @@ describe('migrate', () => {
     const db = createNodeDb();
     await migrate(db);
     await expect(
-      migrate(db, [{ version: 3, sql: 'CREATE TABLE ok_table (id TEXT); CREATE TABLE broken (' }]),
+      migrate(db, [{ version: LATEST + 1, sql: 'CREATE TABLE ok_table (id TEXT); CREATE TABLE broken (' }]),
     ).rejects.toThrow();
     const [row] = await db.select<{ user_version: number }>('PRAGMA user_version');
-    expect(row?.user_version).toBe(2);
+    expect(row?.user_version).toBe(LATEST);
     expect(await db.select("SELECT name FROM sqlite_master WHERE name = 'ok_table'")).toEqual([]);
   });
 
