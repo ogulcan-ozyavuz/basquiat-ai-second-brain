@@ -140,8 +140,8 @@ spec-driven build run by a team of AI coding agents:
 [Anthropic API key](https://platform.claude.com) for the AI features.
 
 ```bash
-git clone https://github.com/ogulcan-ozyavuz/basquiat.git
-cd basquiat
+git clone https://github.com/ogulcan-ozyavuz/basquiat-ai-second-brain.git
+cd basquiat-ai-second-brain
 pnpm install
 
 pnpm tauri dev                          # run the app with hot reload
